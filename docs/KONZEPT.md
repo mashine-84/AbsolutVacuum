@@ -72,7 +72,7 @@ Das Spiel kann das Glas nicht sehen, es vertraut euch. Es zählt der Stand am Ha
 
 ### Wie viel trinkt man?
 
-Im Schnitt rund 450 ml pro Person und Spiel: 10 Striche im Glas plus 5 aus dem Fass. Funde und die Sanitäterin können etwas dazulegen. Weil das Fass ungleich verteilt werden darf, gilt eine Obergrenze von 10 nachgeschenkten Strichen pro Person. Mehr als 600 ml sind im 0,3-l-Glas also nie möglich.
+Im Schnitt rund 450 ml pro Person und Spiel: 10 Striche im Glas plus 5 aus dem Fass. Funde und der Sanitäter können etwas dazulegen. Weil das Fass ungleich verteilt werden darf, gilt eine Obergrenze von 10 nachgeschenkten Strichen pro Person. Mehr als 600 ml sind im 0,3-l-Glas also nie möglich.
 
 Gedacht ist das Spiel für Erwachsene mit alkoholischen Getränken. Die Glasgröße richtet sich nach der Stärke, die 10 Striche bleiben gleich:
 
@@ -93,7 +93,7 @@ Eine Partie dauert rund 45 Minuten: 3 Decks mit je etwa 7 Runden zu 2 Minuten. A
 ```mermaid
 flowchart LR
   A["<b>1. Planen</b><br/>Handy: 2 Aktionen wählen<br/>Alle gleichzeitig, bis 40 Sekunden"] --> B["<b>2. Handeln</b><br/>Fernseher: Kämpfe, Reparaturen<br/>Würfeln per Wisch am Handy"]
-  B --> C["<b>3. Alien und Schiff</b><br/>Fernseher: Angriff und Defekte<br/>Jagt das vollste Glas"]
+  B --> C["<b>3. Alien und Schiff</b><br/>Fernseher: Angriff und Defekte<br/>Folgt dem Lärm"]
   C --> D["<b>4. Leck dichten</b><br/>Glas: bis zum neuen Strich trinken<br/>Bestätigen, dann neue Runde"]
   D --> A
 ```
@@ -103,7 +103,7 @@ flowchart LR
 | Fernseher (alle) | Handy (nur du) |
 | --- | --- |
 | Karte von oben, dunkle Räume | Dein Glas mit aktuellem Strich |
-| Marines, Defekte und das nächste Ziel des Aliens | Aktionen und Ausrüstung |
+| Marines, Defekte und der Lärm, den eure geplanten Aktionen machen | Aktionen und Ausrüstung |
 | Fass und Hülle | **Dein Scanner:** was hinter der Tür neben dir liegt |
 | Kämpfe, Würfel, Musik | Geheimes, z. B. halbe Türcodes |
 
@@ -115,7 +115,22 @@ Pro Runde wählst du zwei: **Bewegen, Angreifen, Reparieren, Scannen, Sammeln, N
 
 Beim Angriff würfelst du einen W6. Ab 4 triffst du, bei 6 machst du doppelten Schaden.
 
+### Lärm
+
+Jede Aktion macht Lärm in dem Raum, in dem sie passiert. Am Ende der Runde ist er wieder weg.
+
+| Aktion | Lärm |
+| --- | --- |
+| Bewegen, Scannen, Sammeln, Nachtanken, Retten | 0 |
+| Reparieren | 1 |
+| Angreifen | 2 |
+| Prost-Angriff | 4, einmal für den ganzen Trupp |
+
+Schon beim Planen zeigt der Fernseher, wo es laut wird. So könnt ihr euch absprechen, wer das Alien anlockt und wer in Ruhe arbeitet.
+
 ### Sieg und Niederlage
+
+Diese Bedingungen gelten für Mission 1, siehe [Missionen](#missionen).
 
 - **Gewonnen:** Auf jedem Deck liegt ein Energiekern. Mit allen dreien öffnet sich der Laderaum. Dort besiegt ihr das ausgewachsene Alien und werft es aus der Luftschleuse.
 - **Verloren:** Alle sind gleichzeitig K.o., oder die **Hülle** fällt auf 0.
@@ -127,18 +142,50 @@ Beim Angriff würfelst du einen W6. Ab 4 triffst du, bei 6 machst du doppelten S
 
 Alle starten mit 10 Strichen. Der Unterschied liegt in der Spezialaktion.
 
-| Rolle | Spezialaktion |
+| Rolle | Aufgabe | Spezialaktion |
+| --- | --- | --- |
+| Captain | Anführer | Schenkt jemandem im selben Raum eine zusätzliche Aktion |
+| Sanitäter | Heiler | Trinkt 1 Strich, jemand im selben Raum füllt 2 auf, ohne das Fass zu belasten |
+| Panzer | Tank | Fängt den nächsten Treffer für jemanden im selben Raum ab oder zieht das Alien aus dem Nachbarraum auf sich |
+| Schütze | Schaden | Schießt in den Nachbarraum, darf zweimal überladen |
+| Techniker | Reparatur | Behebt einen Defekt mit einer Aktion statt zwei |
+| Späher | Aufklärung | Scannt zwei Räume weit und zeigt sie allen am Fernseher |
+
+### Fähigkeiten: Stärker werden
+
+Nach Deck 1 und nach Deck 2 wählt jeder in der Kantine eine neue Fähigkeit. Nach Deck 1 stehen A und B zur Wahl, nach Deck 2 die übrig gebliebene und C. Der Haken: Auf jedem neuen Deck ist auch das Alien gewachsen.
+
+| Rolle | A | B | C |
+| --- | --- | --- | --- |
+| Captain | **Funkbefehl:** Die Zusatzaktion reicht in den Nachbarraum | **Funkstille:** Einmal pro Deck macht ein Raum eine Runde lang keinen Lärm | **Letzter Befehl:** Die Zusatzaktion geht auch, wenn er K.o. ist |
+| Sanitäter | **Langer Schlauch:** Heilt auch in den Nachbarraum | **Notfallset:** Eine Rettung kostet das Fass 2 statt 3 Striche | **Verteilen:** Die 2 Striche gehen auf Wunsch an zwei Personen |
+| Panzer | **Dicke Platte:** Der erste Treffer auf jedem Deck macht keinen Schaden | **Standfest:** Abgefangene Treffer machen 1 Schaden weniger | **Rammen:** Schiebt das Alien in einen Nachbarraum |
+| Schütze | **Schalldämpfer:** Angriffe machen 1 Lärm weniger | **Zielfernrohr:** Trifft schon ab 3 | **Nachsetzen:** Der zweite Treffer in derselben Runde macht 1 Schaden mehr |
+| Techniker | **Leise Hände:** Reparieren macht keinen Lärm | **Fernwartung:** Repariert auch im Nachbarraum | **Schott dicht:** Verriegelt nach einer Reparatur eine Tür für 1 Runde |
+| Späher | **Ortung:** Sieht am Handy immer, wo das Alien ist | **Klopfzeichen:** Macht 3 Lärm in einem Raum bis 2 Räume entfernt | **Leichtfüßig:** Bewegt sich 2 Räume pro Aktion |
+
+### Ausrüstung
+
+Mit „Sammeln“ zieht ihr in einem Lagerraum einen Gegenstand, einmal pro Lagerraum. Jeder hat **2 Plätze**. Tauschen geht im selben Raum und kostet keine Aktion.
+
+| Gegenstand | Wirkung |
 | --- | --- |
-| Sanitäterin | Trinkt 1 Strich, jemand im selben Raum füllt 2 auf, ohne das Fass zu belasten |
-| Schildträger | Fängt den nächsten Treffer für jemanden im selben Raum ab |
-| Technikerin | Behebt einen Defekt mit einer Aktion statt zwei |
-| Späher | Scannt zwei Räume weit und zeigt sie allen am Fernseher |
-| Schwere Waffen | Schießt in den Nachbarraum, darf zweimal überladen |
-| Lockvogel | Macht Lärm: Das Alien kommt diese Runde zu ihm |
+| Schrotflinte | Angriffe machen 1 Schaden mehr, aber auch 1 Lärm mehr |
+| Schweißgerät | Behebt einen Defekt mit einer Aktion, zweimal nutzbar |
+| Bewegungsmelder | Warnt nur dich, wenn das Alien im Nachbarraum ist |
+| Lärmgranate | Macht 3 Lärm in einem Raum bis 2 Räume entfernt, einmal nutzbar |
+| Ersatztank | Füllt 2 Striche auf, ohne das Fass zu belasten, einmal nutzbar |
+| Notschott | Verriegelt eine Tür für 2 Runden, einmal nutzbar |
 
 ### Gegner 1: Das Alien
 
-Es gibt nur eins, aber es wächst. Es wittert Flüssigkeit und jagt immer den Marine mit dem **vollsten Glas**. Nachtanken macht dich also stark und zugleich zur Beute.
+Es gibt nur eins, aber es wächst. Sein Ziel sucht es nach festen Regeln:
+
+1. Es geht zum **lautesten Raum**.
+2. Ist alles still oder gleich laut, wittert es Flüssigkeit und geht zum **vollsten Glas**.
+3. Sind mehrere Marines im selben Raum, greift es dort das vollste Glas an.
+
+Nachtanken macht dich also stark und zugleich zur Beute. Zieht der Panzer es auf sich, geht das allen Regeln vor.
 
 | Stufe | Verhalten | Schaden |
 | --- | --- | --- |
@@ -164,17 +211,27 @@ Ein Defekt braucht zwei Reparatur-Aktionen, von einem Marine allein oder von zwe
 | Feuer | Greift nach 2 Runden auf einen Nachbarraum über |
 | Schwerkraft aus | Bewegen kostet beide Aktionen |
 
-Beide Gegner spielen zusammen: Wer allein repariert, ist leichte Beute. Umgekehrt lässt sich das Schiff als Waffe nutzen, etwa wenn ihr das Alien in einen brennenden Raum lockt. Das zählt als 2 Treffer.
+Beide Gegner spielen zusammen: Reparieren macht Lärm, und wer dabei allein ist, wird leichte Beute. Umgekehrt lässt sich das Schiff als Waffe nutzen, etwa wenn ihr das Alien in einen brennenden Raum lockt. Das zählt als 2 Treffer.
 
 ### Räume
 
 Jedes Deck wird aus 9 bis 12 Räumen zufällig zusammengesetzt. Aufgedeckt wird ein Raum erst, wenn jemand hineingeht oder scannt.
 
-- **Lagerraum:** Ausrüstung oder 2 Striche fürs Fass
+- **Lagerraum:** Ein Gegenstand oder 2 Striche fürs Fass, ihr entscheidet beim Sammeln
 - **Maschinenraum:** Zwei Marines halten gleichzeitig ihren Hebel, das bringt 2 Hülle zurück
 - **Schleuse:** Jeder bekommt einen Teil des Codes aufs Handy, ihr müsst ihn euch zurufen
 - **Brutkammer:** Verbrennt ihr die Eier, startet das Alien auf dem nächsten Deck 2 Runden später
 - **Alte Bordbar:** Ein Tausch mit Risiko, z. B. 2 Striche gegen eine starke Waffe
+
+## Missionen
+
+Eine Mission legt Ziel und Sonderregeln fest, der Rest bleibt gleich. Zuerst entsteht nur Mission 1, die anderen sind Ideen für später.
+
+| Mission | Ziel | Sonderregel |
+| --- | --- | --- |
+| 1: Bergung | Drei Energiekerne holen, das Alien im Laderaum besiegen | Keine |
+| 2: Der letzte Mann | Einen Überlebenden finden und zur Schleuse bringen | Er hat Angst und macht jede Runde 1 Lärm |
+| 3: Verschrotten | In drei Räumen Sprengladungen legen und fliehen | Nach der letzten Ladung verliert die Hülle 2 mehr pro Runde |
 
 ## Technik: aufbauen auf QuizAbend
 
@@ -188,7 +245,7 @@ Empfehlung: ein **eigenes Repo**, das bewährte Teile aus [QuizAbend](https://gi
 | Philips Hue | Ja, `hue.js` | Neue Stimmungen: Alarm, Dunkelheit, Leck |
 | Sicheres Speichern, Fehlerprotokoll | Ja, `ablage.js` und `fehlerlog.js` | Übernehmen |
 | Raspberry-Pi-Betrieb | Ja | Eigener Port, QuizAbend nutzt 3000 |
-| Spielregeln, Alien, Defekte | Nein | Neu |
+| Spielregeln, Alien, Lärm, Defekte | Nein | Neu |
 | Zufallskarte und Kartenansicht | Nein | Neu |
 | Glas und Aktionen am Handy | Nein | Neu |
 
@@ -204,9 +261,9 @@ Empfehlung: ein **eigenes Repo**, das bewährte Teile aus [QuizAbend](https://gi
 Zuerst testen, ob das Glas Spaß macht, erst danach Grafik und Inhalte bauen.
 
 1. **Papiertest:** Ein Deck auf Papier, Würfel, echte Gläser. Prüft Schaden, Fass, Hülle und Trinkmenge.
-2. **Prototyp:** Ein festes Deck, 2 Rollen, Alien als Larve, Hüllenriss und Rohrbruch, Glas am Handy, Fass und Hülle am Fernseher.
-3. **Erste ganze Partie:** 3 zufällige Decks, alle Rollen, alle Alien-Stufen und Defekte, Prost-Angriff, Endkampf.
-4. **Feinschliff:** Hue, Musik, Stimme des Bordcomputers, Schwierigkeitsgrade.
+2. **Prototyp:** Ein festes Deck, 2 Rollen, Alien als Larve, Lärm, Hüllenriss und Rohrbruch, Glas am Handy, Fass und Hülle am Fernseher.
+3. **Erste ganze Partie:** Mission 1 mit 3 zufälligen Decks, alle Rollen, Fähigkeiten und Ausrüstung, alle Alien-Stufen und Defekte, Prost-Angriff, Endkampf.
+4. **Feinschliff:** Weitere Missionen, Hue, Musik, Stimme des Bordcomputers, Schwierigkeitsgrade.
 
 Alle Zahlen in diesem Konzept sind Startwerte und noch nicht getestet. Zielwert für den Papiertest: Jeder verliert im Schnitt etwa 1 Strich in zwei Runden, dazu kommen freiwillige Einsätze.
 
