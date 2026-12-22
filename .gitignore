@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+# Zugangsdaten und Laufzeitdateien, nie committen
+hue.json
+host.json
+https.json
+.https/
+einstellungen.json
+spielstand.json
+fehler.json
+*.json.tmp
+*.json.bak
+*.json.kaputt
