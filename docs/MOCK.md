@@ -13,26 +13,27 @@ Ohne Handys: `http://localhost:3200/demo` zeigt Fernseher und ein Handy auf eine
 **Leistung:** Ist der Rechner zu langsam, senkt das Bild von selbst die Auflösung und lässt dann den Schatten weg. Das Fernsehbild ist 3D und braucht einen Laptop oder Mini-PC. Der Raspberry Pi 3 ist dafür zu schwach, dort (und überall, wo 3D nicht geht) hilft die gezeichnete Karte: `http://localhost:3200/tv?flach=1`.
 
 ## Was drin ist
-- 1 bis 4 Spieler, Bots füllen auf Wunsch auf drei Marines auf
-- Ein festes Deck mit 11 Räumen. Auftrag: Kern aus der Kernkammer holen und zum Aufzug bringen
+- 1 bis 5 Spieler, Bots füllen auf Wunsch auf drei Marines auf
+- Ein festes Deck mit 11 Räumen und **6 Missionen**: drei Karten werden gezogen, der Captain wählt, die anderen stimmen ab
+- Captain, Techniker, Schütze, Sanitäter, Panzer
 - Glas am Handy, Leck, Nachschenken, Fass, Hülle, K.o. und Rettung
 - Lärm, das Alien, Prost-Angriff, Überladen, die geheime Warnung am Handy
 - Drei Defekte: Hüllenriss, Rohrbruch, Stromausfall
 - Bordcomputer als Text, Geräusche aus dem Browser
 
 ## Was noch fehlt
-Captain und Späher, Fähigkeiten, Ausrüstung, Feuer, Schwerkraft aus, zufällige Decks, die Deck-Stufen, der Endkampf, „Abgießen“, „Nachmessen“, Philips Hue, Wiederaufnahme nach einem Neustart.
+Späher, Fähigkeiten, Ausrüstung, Feuer, Schwerkraft aus, zufällige Decks, die Deck-Stufen, mehrere Decks hintereinander, der Endkampf, „Abgießen“, „Nachmessen“, Philips Hue, Wiederaufnahme nach einem Neustart.
 
 Das Alien hat die Werte von Deck 2 (2 Schaden, 2 Räume pro Runde), damit an einem einzigen Deck etwas passiert.
 
 ## Aufbau
 | Datei | Aufgabe |
 | --- | --- |
-| `public/spiel.js` | Alle Regeln, ohne Netzwerk und Bildschirm. Zahlen in `WERTE`, Sätze in `SPRUECHE` |
+| `public/spiel.js` | Alle Regeln, ohne Netzwerk und Bildschirm. Zahlen in `WERTE`, Missionen in `MISSIONEN`, Sätze in `SPRUECHE` |
 | `public/tv.js`, `public/handy.js` | Bild und Ton je Gerät, `public/stil.css` für beide |
 | `public/karte3d.js` | Das Schiff in 3D: Kamera, Licht, Dunst, Filmlook |
 | `public/figur3d.js` | Bewegt Marines und Alien über ihr Skelett |
 | `public/three.min.js` | 3D-Bibliothek Three.js, dieselbe wie in Party |
 | `werkstatt/` | Baut die Modelle in Blender, siehe [werkstatt/LIESMICH.md](../werkstatt/LIESMICH.md) |
 | `server.js` | Verteilt den Stand per SSE, nimmt Befehle an, Port 3200 (`PORT` ändert ihn) |
-| `code-pruefung/partien.js` | Spielt 400 Partien ohne Bildschirm durch |
+| `code-pruefung/partien.js` | Spielt 400 Partien ohne Bildschirm durch, jede Mission rund 65 Mal |

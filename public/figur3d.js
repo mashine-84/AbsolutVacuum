@@ -50,6 +50,7 @@
     const b = L.brust, wp = V(-.125, .03, .17).lerp(V(-.1, .2, .16), za).lerp(V(.02, -.06, .14), pr), wq = dreh(.55, .62, 0).slerp(dreh(-.03 - r * .2, .24, 0), za).slerp(dreh(1.0, .5, 0), pr); wp.z -= r * .07; wp.y += atem * .006;
     z.wp = wp.applyQuaternion(b.q).add(b.p); z.wq = b.q.clone().multiply(wq); const an = (x, y, t) => V(x, y, t).applyQuaternion(z.wq).add(z.wp);
     const hR = an(-.03, -.09, -.065), hL = an(.045, -.1, .2); if (pr > .01) hR.lerp(V(-.27, .4 + Math.sin(zeit * 4 + z.i) * .02, .3).applyQuaternion(b.q).add(b.p), pr);
+    if (z.leer) { hR.copy(V(-.1, .16, .24).applyQuaternion(b.q).add(b.p)); hL.copy(V(.09, .2, .23).applyQuaternion(b.q).add(b.p)); }   // ohne Waffe, Hände vor der Brust
     if (ko > .01) { hR.lerp(V(-.5, .85, .02), ko); hL.lerp(V(.56, 1.05, .05), ko); }
     const pol = s => V(s * .75, -.75, -.35).applyQuaternion(b.q); glieder(f, 'armR', 'uarmR', 'handR', 'brust', hR, pol(-1)); glieder(f, 'armL', 'uarmL', 'handL', 'brust', hL, pol(1));
     for (const s of [1, -1]) {

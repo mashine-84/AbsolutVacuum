@@ -76,14 +76,14 @@ button,input{font:inherit;color:inherit}
 .tv .ort{font:400 15px/1.3 'B612 Mono',monospace;color:#b9b4a4;text-shadow:var(--dunst)}
 .tv .ort b{font-weight:400}.tv .ort b.zu{color:#6d6b62}
 .tv .ort i{font-style:normal;margin-left:9px;padding:1px 7px 2px;text-shadow:none}
-.tv .ort .d{background:var(--rot);color:#fff}.tv .ort .l{color:#0a0805;background:var(--bier)}
+.tv .ort .d{background:var(--rot);color:#fff}.tv .ort .l{color:#0a0805;background:var(--bier)}.tv .ort .z{color:var(--schaum);border:1px solid var(--schaum);padding:0 6px 1px}
 .tv .wer3{font:600 19px/1 var(--eng);color:var(--schaum);text-shadow:var(--dunst);padding-bottom:5px;border-bottom:2px solid var(--c)}
 .tv.tief .spielfeld::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 62%,rgba(2,4,5,.93) 86%),linear-gradient(90deg,transparent 74%,rgba(2,4,5,.8));pointer-events:none}
 .tv.tief :is(.kopf,.konsole,.szene,.bord,.trupp,.uhr){z-index:2}
 .tv.tief .kopf{left:36px;right:36px;top:26px;font:400 16px 'B612 Mono',monospace;color:var(--matt)}
 .tv.tief .kopf b{font:400 16px 'B612 Mono',monospace;color:var(--schaum)}.tv.tief .kopf .lage{font-size:18px;color:var(--bier)}
 .tv.tief .uhr{height:3px;background:var(--bier)}
-.tv.tief .konsole{display:block;position:absolute;right:36px;top:76px;width:196px;font:400 16px 'B612 Mono',monospace;color:var(--matt)}
+.tv.tief .konsole{display:block;position:absolute;right:36px;top:76px;width:216px;font:400 16px 'B612 Mono',monospace;color:var(--matt)}
 .tv.tief .konsole p{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px}.tv.tief .konsole p b{font-weight:400;font-size:30px;color:var(--schaum)}
 .tv.tief .striche{display:flex;gap:2px;height:16px}.tv.tief .striche i{flex:1;background:#2a2a26}.tv.tief .striche i.an{background:var(--bier)}
 .tv.tief .konsole .striche .striche{flex:1}.tv.tief .kh .striche i.an{background:var(--schaum)}.tv.tief .schlimm .kh .striche i.an{background:var(--rot)}
@@ -107,6 +107,20 @@ button,input{font:inherit;color:inherit}
 .tv.tief .lobby .rechts{background:none;color:var(--schaum);gap:12px;font-size:28px;font-weight:600}.tv.tief .lobby .rechts::before{display:none}.tv.tief .lobby .rechts small{font:400 17px 'B612 Mono',monospace;color:var(--bier)}
 .tv.tief .lobby .qr{width:230px;height:230px}
 .tv.tief .tonknopf{background:none;border:1px solid #57564e;font:400 14px 'B612 Mono',monospace;padding:8px 12px;right:36px;top:20px;bottom:auto}
+
+/* ===== Missionskarten: bedrucktes Frachtpapier, auf Fernseher und Handy gleich ===== */
+.mkarte{display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-align:left;border:0;border-radius:0;background:#d6cdb6;color:#16150f;padding:18px 20px;font:400 16px/1.4 var(--text)}
+.mkarte strong{font:700 34px/1 var(--eng)}.mkarte em{font-style:normal;border-top:2px solid #16150f;padding-top:9px;width:100%;color:#4a4536}
+.mkarte small{display:flex;align-items:center;gap:4px;font:600 15px var(--eng);margin-top:auto}.mkarte small b{font-weight:600;margin-right:6px}.mkarte small i{width:24px;height:11px;border:2px solid #16150f}.mkarte small i.an{background:#a32a18;border-color:#a32a18}
+.mkarte u{text-decoration:none;font:600 15px/1.2 var(--eng);background:#16150f;color:#d6cdb6;padding:3px 8px 4px}
+.tv .karten{display:flex;gap:26px;margin:14px 0}.tv .karten .mkarte{width:344px;min-height:318px;font-size:20px;line-height:1.35;transition:opacity .5s,transform .5s}.tv .karten .mkarte strong{font-size:44px}.tv .karten .mkarte small{font-size:19px}.tv .karten .mkarte u{font-size:18px}
+.tv .gross.waehlt{padding-bottom:96px}.tv .karten .weg{opacity:.15}.tv .karten .gewaehlt{transform:scale(1.05)}
+.tv .flachauftrag{position:absolute;left:1000px;top:476px;width:260px;font:600 19px/1.25 var(--eng)}.tv .flachauftrag ul,.tv .auftrag{list-style:none;padding:0}
+.tv.tief .flachauftrag{display:none}.tv:not(.tief) .platten i{height:16px}
+.tv.tief .mtitel{display:block!important;margin:34px 0 4px!important;font:600 27px/1 var(--eng);color:var(--schaum)}
+.tv.tief .auftrag li{position:relative;padding:5px 0 5px 22px;font-size:14px;line-height:1.35;color:#77756b}.tv.tief .auftrag li b{font-weight:400;color:inherit}
+.tv.tief .auftrag li::before{content:'';position:absolute;left:0;top:8px;width:9px;height:9px;border:1px solid currentColor}.tv.tief .auftrag .jetzt{color:var(--bier)}.tv.tief .auftrag .fertig::before{background:currentColor}
+.tv .flachauftrag .jetzt{color:var(--bier)}.tv .flachauftrag .fertig{opacity:.5;text-decoration:line-through}
 
 /* ===== Handy: Der ganze Bildschirm ist das Glas. Rechts bleibt ein Streifen frei, damit man den Stand immer sieht. ===== */
 .handy{--tief:#050607;--grund:#0b0d0d;--platte:#1d1f1d;--kante:#45483f;--matt:#a09c8e;--schaum:#dcd6c4;--bier:#d48724;--biertief:#5e3206;--rot:#c5301c;position:relative;width:100%;height:100%;overflow:hidden;background:var(--grund);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -160,4 +174,15 @@ button,input{font:inherit;color:inherit}
 .handy .rollen button:disabled{opacity:.4}
 .handy .liste{font-size:16px;line-height:1.7}
 .handy .haken{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px}.handy .haken input{width:24px;height:24px;accent-color:var(--bier)}
+.handy .inhalt.breit{right:12px}
+.handy .kartenliste{flex:1;min-height:0;overflow-y:auto;display:grid;gap:8px;align-content:start;touch-action:pan-y}
+.handy .mkarte{width:100%;padding:12px 14px;gap:6px;font-size:14.5px;line-height:1.32;cursor:pointer}.handy .mkarte strong{font-size:25px}.handy .mkarte em{padding-top:6px;border-width:1px}
+.handy button.mkarte.gewaehlt{outline:4px solid var(--bier);outline-offset:-4px}
+.handy .auftragzeile{border:0;border-left:5px solid var(--bier);background:var(--tief);padding:7px 12px 8px;text-align:left;cursor:pointer;display:block;width:100%;font-size:14.5px;line-height:1.3}
+.handy .auftragzeile b{display:block;font:600 14px/1.2 var(--eng);color:var(--matt)}.handy .auftragzeile span{font:600 18px/1.15 var(--eng)}
+.handy .auftragzeile.gross{position:relative;z-index:2}.handy .auftragzeile.gross b{font-size:24px;color:var(--schaum)}.handy .auftragzeile.gross span{font:400 15px/1.35 var(--text)}.handy .auftragzeile.gross em{display:block;font-style:normal;color:var(--matt);margin:6px 0}
+.handy .auftragzeile i{display:block;font-style:normal;color:var(--matt)}.handy .auftragzeile i.jetzt{color:var(--bier);font-weight:600}.handy .auftragzeile i.fertig{text-decoration:line-through}
+.handy .netz button.ziel{box-shadow:inset 0 0 0 2px var(--bier)}
+.handy .taten button.auftragstat:not(:disabled){background:var(--bier);color:#0b0805}.handy .taten button.auftragstat:not(:disabled) small{color:#3a2608}
+@media (max-height:690px){.handy .netz button,.handy .netz i{height:40px}.handy .plaetze button,.handy .taten button{height:44px}.handy .haupt{min-height:50px}.handy .inhalt{gap:6px}.handy .ich .stand{font-size:46px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

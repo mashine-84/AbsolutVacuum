@@ -49,7 +49,7 @@
     }
 
     // ---------- Marines ----------
-    const SPUR = { techniker: '#5fb0e8', schuetze: '#ff7a30', sanitaeter: '#f2efe4', panzer: '#b08cf0' };
+    const SPUR = { captain: '#3fc4a2', techniker: '#5fb0e8', schuetze: '#ff7a30', sanitaeter: '#f2efe4', panzer: '#b08cf0' };
     function ausruesten(f, rolle) {
       f.waffe = mesh(O['w_' + rolle], [stoffe[2], stoffe[2]], f.g, true); f.waffe.matrixAutoUpdate = false;
       f.tank = new T.Group(); f.tank.matrixAutoUpdate = false; f.g.add(f.tank); const z = (r, y, l, m) => { const x = mesh(new T.CylinderGeometry(r, r, l, 20), m, f.tank); x.position.set(0, y, -.262); return x; };
@@ -62,7 +62,7 @@
     function neuerMarine(m, i) { const r = R(m.raum); return { i, f: figuren[m.rolle], rolle: m.rolle, x: mx(r), z: mz(r) + .8, yaw: 0, ziel: 0, weg: [], stand: m.glas }; }
 
     // ---------- Kleinteile ----------
-    let kern = null; const ringe = [], funken = [], dunst = [];
+    let kern = null, crew = null; const dinge = []; const ringe = [], funken = [], dunst = [];
     const FM = { strom: [5, 4, 2], rohr: [1.1, .5, .08], riss: [.7, 1, 1.4], schuss: [6, 3.6, 1.2], blut: [1.2, .5, .06] }, funkeG = new T.SphereGeometry(.016, 5, 4), funkeM = {}; for (const n in FM) funkeM[n] = new T.MeshBasicMaterial({ color: new T.Color(...FM[n]) });
     function funke(art, x, y, z, vx, vy, vz, l) { if (funken.length > 140) return; const m = mesh(funkeG, funkeM[art]); m.position.set(x, y, z); funken.push({ m, v: V(vx, vy, vz), l, l0: l, g: art === 'riss' ? 0 : 9 }); }
     const rauchBild = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); for (let i = 0; i < 70; i++) { const w = Math.random() * 7, d = Math.random() * 74, r = 22 + Math.random() * 44, x = 128 + Math.cos(w) * d, y = 128 + Math.sin(w) * d, v = g.createRadialGradient(x, y, 0, x, y, r); v.addColorStop(0, 'rgba(255,255,255,.075)'); v.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = v; g.fillRect(0, 0, 256, 256); } const v = g.createRadialGradient(128, 128, 20, 128, 128, 126); v.addColorStop(0, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = v; g.fillRect(0, 0, 256, 256); return new T.CanvasTexture(c); })();
@@ -73,7 +73,7 @@
     let wackel = 0, dunkelT = 0, hellung = 1.3;
     function zeige(neu) {
       const war = a; a = neu; if (!fertig) return;
-      const frisch = !war || a.runde < war.runde || (a.phase === 'lobby') !== (war.phase === 'lobby');
+      const frisch = !war || a.runde < war.runde || (a.phase === 'lobby' && war.phase !== 'lobby');
       if (frisch) { leute.clear(); Object.values(figuren).forEach(f => { f.g.visible = false; }); Object.values(raeume).forEach(q => { q.offen = false; q.dach.visible = true; q.dachM.opacity = 1; }); es.durst = .3; es.sicht = false; kam.los = false; }
       a.entdeckt.forEach(id => { const q = raeume[id]; if (q.offen) return; q.offen = true; if (frisch) { q.dach.visible = false; q.hell = .6; return; } q.hell = 0; laufe(.9, k => { q.dachM.opacity = 1 - k; if (k >= 1) q.dach.visible = false; }); });
       const da = new Set(a.marines.map(m => m.id)); [...leute.keys()].forEach(id => { if (!da.has(id)) { leute.get(id).f.g.visible = false; leute.delete(id); } });
@@ -97,11 +97,15 @@
         const q = raeume[r.id], d = q.offen && a.defekte[r.id] ? a.defekte[r.id].typ : null; q.laerm = a.phase === 'gegner' ? 0 : a.laerm[r.id] || 0; if (q.typ === d) return;
         if (q.defekt) q.g.remove(q.defekt); q.typ = d; q.defekt = d ? mesh(O[{ riss: 'riss', rohr: 'rohr', strom: 'sicherung' }[d]], [stoffe[2], stoffe[2]], q.g, true) : null; if (d) { q.defekt.position.set(1.5, d === 'riss' ? .1 : .2, -1.72); if (war && !frisch) { wackel = .14; dunkelT = .4; } }
       });
-      const tr = a.marines.find(m => m.kern); kern.visible = !!(tr || a.kernRaum); kern.tr = tr ? leute.get(tr.id) : null; kern.raum = a.kernRaum; beschrifte();
+      // Gegenstände der Mission: Kern, Kisten, Ladungen, Hebel, der Überlebende
+      const soll = a.dinge.map(d => ({ ...d })); if (a.mission && a.mission.id === 'notstrom') ['maschine', 'kranken'].forEach(r => { if (raeume[r].offen) soll.push({ art: 'hebel', raum: r, traeger: null }); });
+      while (dinge.length) sc.remove(dinge.pop().m); kern.visible = false; crew.da = null;
+      soll.forEach((d, i) => { if (d.art === 'mensch') { crew.da = d; return; } let m = kern; if (d.art === 'kern') kern.visible = true; else { m = mesh(O[d.art], [stoffe[2], stoffe[2]], sc, true); m.scale.setScalar(M); dinge.push({ m, d, i }); } if (d.art === 'kern') kern.d = d; });
+      beschrifte();
     }
     function beschrifte() {
       Object.values(schild).forEach(d => { d.da = false; });
-      if (a.phase !== 'lobby') RAEUME.forEach(r => { const q = raeume[r.id]; if (!q.offen && r.id !== 'aufzug' && r.id !== 'kern') return; const d = a.defekte[r.id], s = dasSchild('r' + r.id, 'ort'); s.da = true; s.ort = q.offen ? [mx(r) - 3, 2.95, mz(r) - 2.4] : [mx(r) - 1.2, 1.6, mz(r)]; const h = `<b class="${q.offen ? '' : 'zu'}">${r.name}</b>${d && q.offen ? `<i class="d">${DEFEKTE[d.typ]}${d.rest < 2 ? ', halb' : ''}</i>` : ''}${q.laerm ? `<i class="l">Lärm ${q.laerm}</i>` : ''}`; if (s._h !== h) s.innerHTML = s._h = h; });
+      if (a.phase !== 'lobby') RAEUME.forEach(r => { const q = raeume[r.id]; const ziel = a.ziele.includes(r.id); if (!q.offen && !ziel) return; const d = a.defekte[r.id], s = dasSchild('r' + r.id, 'ort'); s.da = true; s.ziel = ziel; s.ort = q.offen ? [mx(r) - 3, 2.95, mz(r) - 2.4] : [mx(r) - 1.2, 1.6, mz(r)]; const h = `<b class="${q.offen ? '' : 'zu'}">${r.name}</b>${d && q.offen ? `<i class="d">${DEFEKTE[d.typ]}${d.rest < 2 ? ', halb' : ''}</i>` : ''}${ziel ? '<i class="z">Ziel</i>' : ''}${q.laerm ? `<i class="l">Lärm ${q.laerm}</i>` : ''}`; if (s._h !== h) s.innerHTML = s._h = h; });
       a.marines.forEach(m => { const s = dasSchild('m' + m.id, 'wer3'); s.da = true; s.p = leute.get(m.id); s.style.setProperty('--c', SPUR[m.rolle]); if (s._h !== m.name) { s._h = m.name; s.innerHTML = esc(m.name); } });
       Object.values(schild).forEach(d => { d.style.display = d.da ? '' : 'none'; });
     }
@@ -111,7 +115,7 @@
     function kamera(dt) {
       const ziele = [], raum = (id, w = 1) => { const r = R(id); ziele.push([mx(r), mz(r), w]); }, da = a.marines.filter(m => !m.ko); let nah = 0, links = 0;
       const akt = a.wurf ? a.marines.find(m => m.id === a.wurf.id) : a.treffer ? a.marines.find(m => m.id === a.treffer.id) : null;
-      if (a.phase === 'lobby') { raum('schleuse'); nah = .2; links = -.9; }
+      if (a.phase === 'lobby' || a.phase === 'mission') { raum('schleuse'); nah = .2; links = a.phase === 'lobby' ? -.9 : 0; }
       else if (a.phase === 'prost' && a.prost) { raum(a.marines.find(x => x.id === a.prost.ids[0]).raum); nah = .22; links = 1.6; }
       else if (akt) { raum(akt.raum); nah = .22; links = a.wurf ? 1.6 : 0; }
       else if (a.phase === 'gegner' && a.geraeusch) { raum(a.geraeusch); nah = .1; }
@@ -186,9 +190,16 @@
         F3.alien(es.f, es, dt, zeit); es.f.g.visible = true; es.voll += (es.durst - es.voll) * sanft(1.2, dt); const v = es.voll; es.sack.matrix.copy(es.f.kn.brust.matrixWorld).multiply(m1.compose(V(0, .2, -.32), q1.setFromEuler(new T.Euler(.42, 0, 0)), V(.13 + v * .11, .1 + v * .1 + Math.sin(zeit * 2.6) * .006, .27 + v * .13))); es.sack.material.emissiveIntensity = .55 + v * .5 + Math.sin(zeit * 2.6) * .14; es.licht.position.setFromMatrixPosition(es.sack.matrix); es.licht.intensity = 1.6 + v * 2;
         if (es.weg) { es.weg -= dt; if (es.weg <= 0) { es.weg = 0; es.sicht = false; es.f.g.visible = false; es.licht.intensity = 0; } }
       }
-      if (kern.visible) { const p = kern.tr, r = p ? null : R(kern.raum), im = kern.raum === 'kern'; if (p) { v1.set(-.16, .02, -.2).applyMatrix4(p.f.kn.becken.matrixWorld); kern.position.copy(v1); } else kern.position.set(mx(r) + (im ? .95 : 1.3), im ? .45 : .02, mz(r) + (im ? -.1 : .3)); kern.rotation.set(p ? .2 : 0, p ? p.yaw : zeit * .4, 0); kern.glut.intensity = 3 + Math.sin(zeit * 5) * .8; }
+      // Getragenes hängt an der Hüfte oder am Arm, Abgelegtes steht im Raum
+      dinge.forEach(({ m, d, i }) => { const p = d.traeger && leute.get(d.traeger); if (p) { v1.set(-.02, .1, .34).applyMatrix4(p.f.kn.becken.matrixWorld); m.position.copy(v1); m.rotation.set(0, p.yaw, 0); m.scale.setScalar(.85); } else { const r = R(d.raum), h = d.art === 'hebel'; m.position.set(mx(r) + (h ? -.95 : d.da && d.art === 'kiste' ? -1.7 + i * .55 : d.art === 'ladung' ? 1.55 : -.9), 0, mz(r) + (h ? -.9 : d.art === 'ladung' ? -.5 : d.da ? -1.1 : -.75)); m.rotation.set(0, h ? 0 : .3 + i, 0); } });
+      if (crew.da) {
+        const d = crew.da, p = d.traeger && leute.get(d.traeger), r = R(d.raum || 'schleuse'); crew.g.visible = true; if (p) { const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), zx = p.x - fx * .75 + .3, zz = p.z - fz * .75, dx = zx - crew.z.x, dz = zz - crew.z.z, w = Math.hypot(dx, dz), s = w > 9 ? w : Math.min(w, 5.2 * dt); crew.z.geht = w > .25; if (w > .02) { crew.z.x += dx / w * s; crew.z.z += dz / w * s; } crew.z.yaw = crew.z.geht ? Math.atan2(dx, dz) : p.yaw; } else { crew.z.x = mx(r) - 1.5; crew.z.z = mz(r) - .55; crew.z.yaw = .5; crew.z.geht = false; }
+        F3.marine(crew, crew.z, dt, zeit);
+      } else crew.g.visible = false;
+      if (kern.visible) { const p = kern.d.traeger && leute.get(kern.d.traeger), r = p ? null : R(kern.d.raum), im = kern.d.raum === 'kern'; if (p) { v1.set(-.16, .02, -.2).applyMatrix4(p.f.kn.becken.matrixWorld); kern.position.copy(v1); } else kern.position.set(mx(r) + (im ? .95 : 1.3), im ? .45 : .02, mz(r) + (im ? -.1 : .3)); kern.rotation.set(p ? .2 : 0, p ? p.yaw : zeit * .4, 0); kern.glut.intensity = 3 + Math.sin(zeit * 5) * .8; }
       kamera(dt); NB.ende.uniforms.rot.value = a.treffer ? .16 : 0; hellung += ((a.dunkel ? 1.55 : a.phase === 'planen' ? 1.65 : 1.3) - hellung) * sanft(2, dt); NB.ende.uniforms.k.value = hellung; cam.updateMatrixWorld(); G.info.reset(); NB.male();
-      Object.values(schild).forEach(s => { if (!s.da) return; if (s.p) { v1.setFromMatrixPosition(s.p.f.kn.kopf.matrixWorld); auf.set(v1.x, s.p.ko ? .75 : v1.y + .5, v1.z); } else auf.set(...s.ort); auf.project(cam); s.style.transform = `translate(${((auf.x + 1) * 640).toFixed(1)}px,${Math.max(s.p ? 0 : 56, (1 - auf.y) * 360).toFixed(1)}px)${s.p ? ' translate(-50%,-100%)' : ''}`; });
+      Object.values(schild).forEach(s => { if (!s.da) return; if (s.p) { v1.setFromMatrixPosition(s.p.f.kn.kopf.matrixWorld); auf.set(v1.x, s.p.ko ? .75 : v1.y + .5, v1.z); } else auf.set(...s.ort); auf.project(cam); const y = (1 - auf.y) * 360; s.style.opacity = !s.p && y < 52 && !s.ziel ? 0 : 1;   // Namen am oberen Rand nur bei Zielen
+        s.style.transform = `translate(${((auf.x + 1) * 640).toFixed(1)}px,${Math.max(s.p ? 0 : 56, y).toFixed(1)}px)${s.p ? ' translate(-50%,-100%)' : ''}`; });
       bilder++; mess += dt; if (mess > 4) { const fps = bilder / mess; bilder = mess = 0; if (!document.hidden && fps < 27 && guete > .5) { guete -= .17; bw = 0; if (guete < .7) haupt.castShadow = false; } }   // zu langsam: gröber rechnen
     }
     let alt = 0; const takt = t => { requestAnimationFrame(takt); const dt = klemm((t - alt) / 1000, .002, .08); alt = t; if (a && fertig && !document.hidden) bildchen(dt); };
@@ -201,6 +212,7 @@
       bierM = new T.MeshStandardMaterial({ color: '#c9761a', emissive: '#ff8a14', emissiveIntensity: 1.5, roughness: .2 }); glasM = new T.MeshStandardMaterial({ color: '#b8d0c8', transparent: true, opacity: .16, roughness: .05, metalness: 0, envMap: umwelt, envMapIntensity: 2, depthWrite: false }); stahlM = new T.MeshStandardMaterial({ color: '#5a5d5a', roughness: .4, metalness: .9, envMap: umwelt });
       O = lies(await hole('objekte.bin'));
       await Promise.all([...RAEUME.map(async r => { const [n, k] = await Promise.all([hole(`raum-${r.id}.bin`), bild(`raum-${r.id}.webp`)]); raumBauen(r, lies(n), k); }),
+        (async () => { crew = await F3.lade(await hole('crew.fig'), umwelt, 1.6); crew.g.visible = false; crew.z = { x: 0, z: 0, yaw: 0, i: 7, angst: true, leer: true }; sc.add(crew.g); })(),
         ...Object.keys(ROLLEN).map(async n => { const f = figuren[n] = await F3.lade(await hole(n + '.fig'), umwelt, 2); ausruesten(f, n); f.g.visible = false; sc.add(f.g); }),
         (async () => { const f = await F3.lade(await hole('alien.fig'), umwelt, 3); f.stoff.metalness = 0; f.g.visible = false; sc.add(f.g); const licht = new T.PointLight('#ff8a20', 0, 4, 1.6); sc.add(licht); const sack = mesh(new T.SphereGeometry(1, 30, 20), new T.MeshStandardMaterial({ color: '#a85f1a', emissive: '#ff7a10', emissiveIntensity: .6, roughness: .12, transparent: true, opacity: .8, envMap: umwelt, envMapIntensity: 2 }), f.g); sack.matrixAutoUpdate = false; es = { f, sack, licht, gross: 1.22, x: 0, z: 0, zx: 0, zz: 0, yaw: 0, blick: 0, schlag: 0, durst: .3, voll: .3, sicht: false, weg: 0 }; })()]);
       kern = mesh(O.energiekern, [stoffe[2], stoffe[2]], sc, true); kern.scale.setScalar(1); kern.glut = new T.PointLight('#ff4a18', 3, 2.6, 1.6); kern.glut.position.y = .3; kern.add(kern.glut); mesh(new T.CylinderGeometry(.126, .126, .16, 20), new T.MeshBasicMaterial({ color: new T.Color(3.4, .8, .2) }), kern).position.y = .28;

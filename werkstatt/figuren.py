@@ -1,4 +1,4 @@
-# Marines und Alien. Aufruf: python3 werkstatt/figuren.py [techniker schuetze sanitaeter panzer alien]
+# Marines, Überlebender (crew) und Alien. Aufruf: python3 werkstatt/figuren.py [captain techniker schuetze sanitaeter panzer crew alien]
 # (braucht: pip install bpy scikit-image scipy pillow). Maße in Metern, y oben, z nach vorn. Seite R entsteht durch Spiegeln.
 import sys, math
 from figurenbau import *
@@ -8,7 +8,7 @@ rausch=lambda q,f,s:welle(q,f,s)
 def fbm(q,f,s,n=4):o=0;[o:=o+welle(q,f*2.1**i,s+i)*.55**i for i in range(n)];return o
 
 STOFF='#34372f';PLATTE='#4d5147';LEDER='#2a221b';GUMMI='#121413';STAHL='#6a6d69';VISIER='#0b0a08'
-ROLLEN=dict(techniker='#2c7fb8',schuetze='#cc5214',sanitaeter='#d8d3c2',panzer='#7b5cb8')
+ROLLEN=dict(techniker='#2c7fb8',schuetze='#cc5214',sanitaeter='#d8d3c2',panzer='#7b5cb8',captain='#2a9c80',crew='#b8892a')
 def marine(name):
     C=ROLLEN[name];f=Figur();f.name=name;T=[];dick=1.13 if name=='panzer' else 1
     def a(g,p,k,c,s=0):
@@ -46,17 +46,19 @@ def marine(name):
     if name=='techniker':a('rumpf',Q([.2,1.03,-.09],[.035,.1,.05],.015),.005,LEDER);a('rumpf',K([.2,1.05,-.09],[.2,1.2,-.09],.011,.011),.003,STAHL);a('kopf',Q([.0,1.845,.07],[.06,.022,.03],.01),.004,STAHL)
     if name=='sanitaeter':a('rumpf',Q([-.215,1.0,-.05],[.05,.1,.09],.02),.005,C)
     if name=='schuetze':a('rumpf',kurve([[.17,1.5,.1],[.09,1.4,.165],[-.03,1.28,.175],[-.14,1.17,.14]],.026),.004,LEDER)
+    if name=='captain':a('rumpf',Q([-.2,1.09,-.03],[.03,.12,.06],.014),.005,LEDER);a('kopf',Q([0,1.835,.12],[.05,.022,.016],.006),.003,C);a('kopf',K([.13,1.76,-.07],[.15,2.0,-.12],.007,.003),.004,GUMMI)
+    if name=='crew':T=[(g,p,k,{PLATTE:'#7d6322',STOFF:'#6e5a26',C:'#8c8677'}.get(c,c)) for g,p,k,c in T]   # Wartungsanzug statt Panzerung
     f.teile=T;f.ab=[];f.rillen=[K([0,1.3,.168],[0,1.47,.176],.0035,.0035)]+[K([s*.145,1.31,.16],[s*.13,1.48,.155],.003,.003) for s in(1,-1)];f.kasten=([-.68,-.012,-.36],[.68,2.0,.3]);f.fein=.0068;f.hart=90
     f.rumpf=lambda v:(lambda t:np.stack([1-t,t,0*t],1))(sm(v[:,1],1.04,1.2))
     far=np.stack([hx(t[3]) for t in T])
     def welche(q):return np.stack([p(q) for _,p,_,_ in T]).argmin(0)
-    stoffnr=np.array([t[3]==STOFF for t in T])
+    tuch='#6e5a26' if name=='crew' else STOFF
     def relief(q):   # Falten im Stoff, Dellen und Kratzer im Blech
-        nah=np.min(np.stack([p(q) for (g,p,k,c) in T if c==STOFF]),0);hart=np.min(np.stack([p(q) for (g,p,k,c) in T if c!=STOFF]),0);s=np.clip((hart-nah)/.012,0,1)
+        nah=np.min(np.stack([p(q) for (g,p,k,c) in T if c==tuch]),0);hart=np.min(np.stack([p(q) for (g,p,k,c) in T if c!=tuch]),0);s=np.clip((hart-nah)/.012,0,1)
         fa=np.abs(welle(q*np.array([.6,1.6,.6],np.float32),46,11))*.011+welle(q,95,5)*.0022;return (fa-.003)*s+welle(q,60,9)*.0009*(1-s)
     f.relief=relief
     def farbe(q,ao):
-        x,y,z=q[...,0],q[...,1],q[...,2];nr=welche(q);c=far[nr].copy();ist=lambda h:np.abs(far[nr]-hx(h)).sum(-1)<.004;blech=ist(PLATTE)|ist(C);st=ist(STAHL);vi=ist(VISIER);stoff=ist(STOFF)
+        x,y,z=q[...,0],q[...,1],q[...,2];nr=welche(q);c=far[nr].copy();ist=lambda h:np.abs(far[nr]-hx(h)).sum(-1)<.004;blech=ist(PLATTE)|ist(C);st=ist(STAHL);vi=ist(VISIER);stoff=ist(tuch)
         rau=np.where(vi,.06,np.where(st,.38,np.where(blech,.5,np.where(ist(GUMMI),.6,.86)))).astype(np.float32);met=np.where(st,.85,np.where(blech,.25,0)).astype(np.float32)
         # Rollenfarbe: Streifen auf Brust und Helm, abgewetzt
         n1=fbm(q,17,3);n2=fbm(q,70,20,3);ab=k_(-n1*.9-n2*.55+.42,.12)

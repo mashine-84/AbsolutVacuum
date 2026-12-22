@@ -11,7 +11,7 @@ python3 werkstatt/raeume.py                  # alles in voller Qualität, 2 bis 
 
 | Datei | Inhalt |
 | --- | --- |
-| `figuren.py` | Marines und Alien: Formen, Farben, Schmutz, Gelenke |
+| `figuren.py` | Marines, Überlebender und Alien: Formen, Farben, Schmutz, Gelenke |
 | `figurenbau.py` | Das Werkzeug dahinter, aus `mashine-84/Party`: Formen verschmelzen, Netz, Texturen, Skelett |
 | `moebel.py` | Bausteine (Kiste, Rohr, freie Form) und die Einrichtung je Raum |
 | `raeume.py` | Raumhülle, Leuchten, Metalle, Waffen, Dach; berechnet das Licht mit Cycles |

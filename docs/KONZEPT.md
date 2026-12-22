@@ -130,9 +130,8 @@ Schon beim Planen zeigt der Fernseher, wo es laut wird. So könnt ihr euch abspr
 
 ### Sieg und Niederlage
 
-Diese Bedingungen gelten für Mission 1, siehe [Missionen](#missionen).
-
-- **Gewonnen:** Auf jedem Deck liegt ein Energiekern. Mit allen dreien öffnet sich der Laderaum. Dort besiegt ihr das ausgewachsene Alien und werft es aus der Luftschleuse.
+- **Deck geschafft:** Der Auftrag des Decks ist erfüllt, siehe [Missionen](#missionen).
+- **Gewonnen:** Nach drei Aufträgen öffnet sich der Laderaum. Dort besiegt ihr das ausgewachsene Alien und werft es aus der Luftschleuse.
 - **Verloren:** Alle sind gleichzeitig K.o., oder die **Hülle** fällt auf 0.
 - **Zwischen den Decks:** Die Kantine ist sicher. Ihr verteilt Funde, tankt nach und holt echte Getränke.
 
@@ -144,7 +143,7 @@ Alle starten mit 10 Strichen. Der Unterschied liegt in der Spezialaktion.
 
 | Rolle | Aufgabe | Spezialaktion |
 | --- | --- | --- |
-| Captain | Anführer | Schenkt jemandem im selben Raum eine zusätzliche Aktion |
+| Captain | Anführer | Wählt die Mission. Schenkt jemandem im selben Raum eine dritte Aktion in der nächsten Runde |
 | Sanitäter | Heiler | Trinkt 1 Strich, jemand im selben Raum füllt 2 auf, ohne das Fass zu belasten |
 | Panzer | Tank | Fängt den nächsten Treffer für jemanden im selben Raum ab oder zieht das Alien aus dem Nachbarraum auf sich |
 | Schütze | Schaden | Schießt in den Nachbarraum, darf zweimal überladen |
@@ -199,7 +198,7 @@ Nachtanken macht dich also stark und zugleich zur Beute. Zieht der Panzer es auf
 
 ### Gegner 2: Das Schiff
 
-Die Hülle startet bei 20. In jeder zweiten Runde entsteht ein neuer Defekt in einem zufälligen Raum. Am Ende jeder Runde kostet **jeder offene Defekt 1 Hülle**. Ein eingesetzter Energiekern bringt 2 zurück.
+Die Hülle startet bei 20. In jeder zweiten Runde entsteht ein neuer Defekt in einem zufälligen Raum. Am Ende jeder Runde kostet **jeder offene Defekt 1 Hülle**. Ein erfüllter Auftrag bringt 2 zurück.
 
 Ein Defekt braucht zwei Reparatur-Aktionen, von einem Marine allein oder von zweien zusammen.
 
@@ -225,13 +224,20 @@ Jedes Deck wird aus 9 bis 12 Räumen zufällig zusammengesetzt. Aufgedeckt wird 
 
 ## Missionen
 
-Eine Mission legt Ziel und Sonderregeln fest, der Rest bleibt gleich. Zuerst entsteht nur Mission 1, die anderen sind Ideen für später.
+Jedes Deck hat einen eigenen Auftrag. Vor jedem Deck zieht das Spiel **drei Karten aus dem Missionsdeck**, und **der Captain wählt eine**. Die anderen stimmen am Handy ab, entscheiden darf aber nur er. Spielt niemand den Captain, wählt, wer zuerst beigetreten ist.
 
-| Mission | Ziel | Sonderregel |
-| --- | --- | --- |
-| 1: Bergung | Drei Energiekerne holen, das Alien im Laderaum besiegen | Keine |
-| 2: Der letzte Mann | Einen Überlebenden finden und zur Schleuse bringen | Er hat Angst und macht jede Runde 1 Lärm |
-| 3: Verschrotten | In drei Räumen Sprengladungen legen und fliehen | Nach der letzten Ladung verliert die Hülle 2 mehr pro Runde |
+Nicht gewählte Karten kommen unter den Stapel. Eine gespielte Mission kommt erst wieder, wenn das Deck durch ist. So verläuft kein Abend wie der andere.
+
+| Karte | Gefahr | Ziel | Sonderregel |
+| --- | --- | --- | --- |
+| Bergung | 1 | Energiekern aus der Kernkammer zum Aufzug | Keine |
+| Eiserne Reserve | 1 | Drei Vorratskisten zum Aufzug | Jede Kiste füllt das Fass um 2, jeder trägt nur eine |
+| Der letzte Mann | 2 | Einen Überlebenden finden und zur Schleuse bringen | Sein Versteck ist unbekannt, er macht jede Runde 1 Lärm |
+| Licht aus | 2 | Zwei Hebel in derselben Runde ziehen, dann alle zum Aufzug | Bis dahin bleibt es dunkel |
+| Verschrotten | 3 | Drei Sprengladungen legen, dann alle zur Schleuse | Nach der letzten Ladung verliert die Hülle jede Runde 2 mehr |
+| Quarantäne | 3 | Das Gelege viermal verbrennen, dann alle zum Aufzug | Jedes Verbrennen macht 2 Lärm, das Alien wohnt dort |
+
+**Anzeige:** Fernseher und Handy zeigen den Auftrag die ganze Zeit mit Fortschritt. Zielräume sind markiert, und die passende Aktion heißt am Handy so, wie sie ist, zum Beispiel „Ladung legen“. Wo der Überlebende steckt, verrät keiner der Bildschirme.
 
 ## Technik: aufbauen auf QuizAbend
 
@@ -262,8 +268,8 @@ Zuerst testen, ob das Glas Spaß macht, erst danach Grafik und Inhalte bauen.
 
 1. **Papiertest:** Ein Deck auf Papier, Würfel, echte Gläser. Prüft Schaden, Fass, Hülle und Trinkmenge.
 2. **Prototyp:** Ein festes Deck, 2 Rollen, Alien als Larve, Lärm, Hüllenriss und Rohrbruch, Glas am Handy, Fass und Hülle am Fernseher.
-3. **Erste ganze Partie:** Mission 1 mit 3 zufälligen Decks, alle Rollen, Fähigkeiten und Ausrüstung, alle Alien-Stufen und Defekte, Prost-Angriff, Endkampf.
-4. **Feinschliff:** Weitere Missionen, Hue, Musik, Stimme des Bordcomputers, Schwierigkeitsgrade.
+3. **Erste ganze Partie:** 3 zufällige Decks mit je einer Mission, alle Rollen, Fähigkeiten und Ausrüstung, alle Alien-Stufen und Defekte, Prost-Angriff, Endkampf.
+4. **Feinschliff:** Mehr Missionskarten, Hue, Musik, Stimme des Bordcomputers, Schwierigkeitsgrade.
 
 Alle Zahlen in diesem Konzept sind Startwerte und noch nicht getestet. Zielwert für den Papiertest: Jeder verliert im Schnitt etwa 1 Strich in zwei Runden, dazu kommen freiwillige Einsätze.
 

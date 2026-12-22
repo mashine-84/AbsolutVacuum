@@ -4,7 +4,7 @@
   'use strict';
   const { RAEUME, KANTEN, ROLLEN, DEFEKTE, raumName } = root.Spiel;
   const X = r => 8 + r.x * 238, Y = r => 6 + r.y * 160, B = 200, H = 126;
-  const FARBE = { techniker: '#5fb3d9', schuetze: '#e88a6a', sanitaeter: '#f6ecd6', panzer: '#b7a1dc' };
+  const FARBE = { captain: '#3fc4a2', techniker: '#5fb3d9', schuetze: '#e88a6a', sanitaeter: '#f6ecd6', panzer: '#b7a1dc' };
   const R = id => RAEUME.find(r => r.id === id);
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
@@ -43,6 +43,9 @@
     <path d="M0 -52C17 -50 20 -26 22 -6C24 14 12 30 0 34C-12 30 -24 14 -22 -6C-20 -26 -17 -50 0 -52Z" fill="#010806"/>
     <path d="M0 -44C8 -42 10 -30 9 -20M-12 0Q0 6 12 0M-10 10Q0 16 10 10M-7 20Q0 25 7 20" fill="none" stroke="#2f5a4a" stroke-width="2.5"/>`;
 
+  // Eine Missionskarte, gleich für Fernseher und Handy (Text steht in public/spiel.js)
+  const missionskarte = (k, extra = '', tag = 'div') => `<${tag} class="mkarte ${extra}" data-karte="${k.id}"><strong>${k.name}</strong><span>${k.kurz}</span><em>${k.sonder}</em><small><b>Gefahr</b>${[1, 2, 3].map(i => `<i class="${i <= k.gefahr ? 'an' : ''}"></i>`).join('')}</small>${k.dafuer && k.dafuer.length ? `<u>Dafür: ${k.dafuer.map(esc).join(', ')}</u>` : ''}</${tag}>`;
+  const auftrag = m => m.schritte.map(s => `<li class="${s.fertig ? 'fertig' : s.aktiv ? 'jetzt' : ''}">${s.text}${s.soll > 1 ? ` <b>${s.ist}/${s.soll}</b>` : ''}</li>`).join('');
   const striche = (n, max) => `<div class="striche">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'an' : ''}"></i>`).join('')}</div>`;
   function glasSvg(m, b = 46, ho = 76) {
     const y = v => ho - 6 - (ho - 12) * v / 10;
@@ -105,12 +108,12 @@
           <g class="gaenge">${KANTEN.map(([a, b]) => { const p = R(a), q = R(b), quer = p.y === q.y;
             const x = quer ? Math.min(X(p), X(q)) + B - 4 : X(p) + B / 2 - 22, y = quer ? Y(p) + H / 2 - 18 : Math.min(Y(p), Y(q)) + H - 4;
             return `<rect class="raum" data-kante="${a} ${b}" x="${x}" y="${y}" width="${quer ? 46 : 44}" height="${quer ? 36 : 42}" fill="#0c2a21"/>`; }).join('')}</g>
-          ${RAEUME.map(r => `<g transform="translate(${X(r)} ${Y(r)})"><path d="${zacken}" fill="#061a14" stroke="#1d5040" stroke-width="2"/>${r.id === 'kern' || r.id === 'aufzug' ? `<text x="12" y="24" font-size="21" font-weight="600" fill="#93b8a8" opacity=".6">${r.name}</text>` : ''}
+          ${RAEUME.map(r => `<g transform="translate(${X(r)} ${Y(r)})"><path d="${zacken}" fill="#061a14" stroke="#1d5040" stroke-width="2"/>${r.id ? `<text data-ziel="${r.id}" style="opacity:0" x="12" y="24" font-size="21" font-weight="600" fill="#93b8a8" opacity=".6">${r.name}</text>` : ''}
             <g class="raum" data-raum="${r.id}" style="opacity:0"><path d="${zacken}" fill="#0f3529" stroke="#2b6a55" stroke-width="2"/>${MOEBEL[r.id]}
               <text x="12" y="24" font-size="21" font-weight="600" fill="#f6ecd6">${r.name}</text></g>
             <g class="raum" data-licht="${r.id}" style="opacity:0"><path d="${zacken}" fill="#f6ecd6" opacity=".1"/></g>
             <g data-defekt="${r.id}"></g><g data-laerm="${r.id}"></g></g>`).join('')}
-          <g class="kern fund-ort" style="opacity:0"><g class="fund"><circle r="13" fill="#f6ecd6"/><circle r="6" fill="#e5412d"/></g></g>
+          <g class="funde"></g>
           <g class="es" style="opacity:0">${ALIEN}</g>
           <g class="leute"></g>
         </svg>
@@ -122,7 +125,8 @@
             <g clip-path="url(#fassform)"><rect width="248" height="236" fill="#061a14"/><g class="fluessig"><rect y="8" width="248" height="228" fill="#eda321"/><rect y="8" width="248" height="9" fill="#f6ecd6"/></g></g>
             <path d="M44 8H204Q236 118 204 228H44Q12 118 44 8Z" fill="none" stroke="#93b8a8" stroke-width="4"/><path d="M30 62H218M30 174H218" stroke="#93b8a8" stroke-width="7"/></svg>
           <h3 style="margin-top:8px">Hülle <span class="huelle"></span></h3><div class="platten">${'<i></i>'.repeat(20)}</div></div>
-        <div class="konsole"><p>Fass<b class="kfass"></b></p><div class="striche kf"></div><p>Hülle<b class="khuelle"></b></p><div class="striche kh"></div></div>
+        <div class="konsole"><p>Fass<b class="kfass"></b></p><div class="striche kf"></div><p>Hülle<b class="khuelle"></b></p><div class="striche kh"></div><p class="mtitel"></p><ul class="auftrag"></ul></div>
+        <div class="flachauftrag"></div>
         <div class="szene"></div>
         <div class="bord"></div><div class="trupp"></div>
       </div>
@@ -153,7 +157,7 @@
       ton.gong(); let i = 0; b.innerHTML = '<span>Bordcomputer</span><q style="quotes:none"></q>'; const q = b.lastChild;
       tippt = setInterval(() => { i += 2; q.textContent = text.slice(0, i); if (i >= text.length) clearInterval(tippt); }, 45);
     }
-    const platz = (i, n) => [[100, 78], [62, 78], [138, 78], [100, 78]].map((p, j) => n === 1 ? [100, 80] : n === 2 ? [[72, 80], [128, 80]][j % 2] : n === 3 ? [[52, 80], [100, 80], [148, 80]][j % 3] : [40 + j * 40, 80])[i];
+    const platz = (i, n) => [100 + (i - (n - 1) / 2) * Math.min(56, 170 / n), 80];
 
     function zeige(a) {
       const war = alt || {}; alt = a; if (karte3d) karte3d.zeige(a);
@@ -173,7 +177,8 @@
         setzen($(`[data-laerm="${r.id}"]`), l && a.phase !== 'gegner' ? `<circle class="ring" cx="100" cy="80" r="${38 + l * 9}" fill="none" stroke="#f6ecd6" stroke-width="${2 + l}"/><path d="M200 0h-52l10 32h42z" fill="#f6ecd6"/><text x="194" y="22" text-anchor="end" font-size="19" font-weight="700" fill="#04140f">Lärm ${l}</text>` : '');
       });
       wurzel.querySelectorAll('[data-kante]').forEach(e => { const [x, y] = e.dataset.kante.split(' '); e.style.opacity = gesehen.has(x) || gesehen.has(y) ? 1 : .35; });
-      const kern = $('.kern'); kern.style.opacity = a.kernRaum ? 1 : 0; if (a.kernRaum) kern.setAttribute('transform', `translate(${X(R(a.kernRaum)) + 100} ${Y(R(a.kernRaum)) + 78})`);
+      wurzel.querySelectorAll('[data-ziel]').forEach(e => { e.style.opacity = a.ziele.includes(e.dataset.ziel) && !gesehen.has(e.dataset.ziel) ? 1 : 0; });
+      setzen($('.funde'), a.dinge.filter(d => d.raum && !d.traeger).map(d => `<g transform="translate(${X(R(d.raum)) + 100} ${Y(R(d.raum)) + 72})"><g class="fund"><circle r="13" fill="#f6ecd6"/><circle r="6" fill="${d.da ? '#5fae7a' : '#e5412d'}"/></g></g>`).join('') + a.ziele.filter(z => gesehen.has(z)).map(z => `<path d="M${X(R(z)) + 8} ${Y(R(z)) - 1}H${X(R(z)) + 192}" stroke="#eda321" stroke-width="6"/>`).join(''));
       // Leute
       const leute = $('.leute');
       if (leute.childElementCount !== a.marines.length || (leute.firstChild && leute.firstChild.dataset.id !== a.marines[0].id)) leute.innerHTML = a.marines.map(m => `<g class="wer" data-id="${esc(m.id)}">${marineSvg(m)}</g>`).join('');
@@ -181,7 +186,7 @@
         const g = leute.children[i], im = a.marines.filter(x => x.raum === m.raum), r = R(m.raum), p = platz(im.indexOf(m), im.length);
         g.style.transform = `translate(${X(r) + p[0]}px,${Y(r) + p[1]}px)`; g.style.opacity = m.ko ? .4 : 1;
         g.querySelector('[data-teil=tank]').style.transform = `scaleY(${m.glas / 10})`;
-        g.querySelector('[data-teil=kern]').style.opacity = m.kern ? 1 : 0; g.querySelector('[data-teil=licht]').style.opacity = m.ko ? 0 : 1;
+        g.querySelector('[data-teil=kern]').style.opacity = m.traegt ? 1 : 0; g.querySelector('[data-teil=licht]').style.opacity = m.ko ? 0 : 1;
       });
       // Das Alien sieht man nur im selben Raum
       const es = $('.es');
@@ -190,23 +195,26 @@
       $('.schatten').style.opacity = a.phase === 'gegner' && a.naehe <= 2 ? .28 : 0;
       // Vorräte
       $('.runde').textContent = `Deck 1, Runde ${a.runde || 1}`;
-      $('.lage').textContent = { planen: 'Plant gemeinsam', handeln: 'Der Trupp handelt', wurf: 'Angriff', prost: 'Prost-Angriff', gegner: 'Still', leck: 'An die Gläser', ansage: 'Andocken' }[a.phase] || '';
+      $('.lage').textContent = { mission: 'Auftrag wählen', planen: 'Plant gemeinsam', handeln: 'Der Trupp handelt', wurf: 'Angriff', prost: 'Prost-Angriff', gegner: 'Still', leck: 'An die Gläser', ansage: 'Andocken' }[a.phase] || '';
       $('.fasszahl').textContent = a.fass; $('.huelle').textContent = a.huelle;
       $('.fluessig').style.transform = `translateY(${220 * (1 - (a.fassMax ? a.fass / a.fassMax : 0))}px)`;
       [...$('.platten').children].forEach((e, i) => e.classList.toggle('weg', i >= a.huelle));
       setzen($('.trupp'), a.marines.map(m => `<div class="mann ${m.ko ? 'ko' : ''} ${m.glas <= 3 ? 'knapp' : ''}" style="--c:${FARBE[m.rolle]}">${karte3d ? '' : glasSvg(m)}<div><strong>${esc(m.name)}</strong><em>${m.ko ? karte3d ? 'k.o.' : 'K.o., braucht Rettung' : karte3d && a.phase === 'planen' ? m.fertig ? 'bereit' : 'plant' : ROLLEN[m.rolle].name + (a.phase === 'planen' ? m.fertig ? ', bereit' : ', plant noch' : '')}</em>${karte3d ? striche(m.glas, 10) + `<b class="stand">${m.glas}</b>` : ''}</div></div>`).join(''));
+      const auf = a.mission ? auftrag(a.mission) : ''; $('.mtitel').textContent = a.mission ? a.mission.name : ''; setzen($('.auftrag'), auf); setzen($('.flachauftrag'), a.mission && !karte3d ? `<b>${a.mission.name}</b><ul>${auf}</ul>` : '');
       if (karte3d) { $('.kfass').textContent = a.fass; $('.khuelle').textContent = a.huelle; setzen($('.kf'), striche(a.fass, a.fassMax)); setzen($('.kh'), striche(a.huelle, a.huelleMax)); $('.konsole').classList.toggle('schlimm', a.huelle <= 6); }
-      setzen($('.szene'), a.szene && !['wurf', 'prost', 'leck', 'ende'].includes(a.phase) ? `<span>${esc(a.szene)}</span>` : '');
+      setzen($('.szene'), a.szene && !['wurf', 'prost', 'leck', 'ende', 'mission', 'ansage'].includes(a.phase) ? `<span>${esc(a.szene)}</span>` : '');
       if (a.spruch !== $('.bord')._t) schreibe(a.spruch);
       // Zeitbalken
       const u = a.phase + a.runde, uhr = $('.uhr');
       if (u !== uhrSchluessel) { uhrSchluessel = u; uhr.style.transition = 'none'; uhr.style.transform = a.rest ? 'none' : 'scaleX(0)'; if (a.rest && a.phase === 'planen') { uhr.getBoundingClientRect(); uhr.style.transition = `transform ${a.rest}ms linear`; uhr.style.transform = 'scaleX(0)'; } else uhr.style.transform = 'scaleX(0)'; }
       // Große Momente
-      const gross = $('.gross'); clearInterval(prostUhr); gross.classList.toggle('offen', a.phase === 'wurf' || a.phase === 'prost');
+      const gross = $('.gross'); clearInterval(prostUhr); gross.classList.toggle('offen', ['wurf', 'prost', 'ansage'].includes(a.phase)); gross.classList.toggle('waehlt', a.phase === 'mission');
       let html = '';
       if (a.phase === 'wurf' && a.wurf) html = `<h1>${esc(a.marines.find(m => m.id === a.wurf.id).name)}</h1>${a.wurf.wert ? wuerfel(a.wurf.wert) : '<p>Würfle am Handy</p>'}<p>${a.wurf.frage ? 'Daneben. Überladen und neu würfeln?' : a.wurf.wert ? esc(a.szene.includes('greift') ? '' : a.szene) + '&nbsp;' : 'Ab 4 ist es ein Treffer'}</p>`;
       if (a.phase === 'leck') html = `<h1>An die Gläser</h1><div class="leckreihe">${a.marines.filter(m => m.echt !== m.glas).map(m => `<div>${karte3d ? `<div class="zahl">${m.glas}</div>` : glasSvg(m, 110, 190) + '<br>'}${esc(m.name)}<small>${m.glas < m.echt ? 'trinkt' : 'schenkt nach'} bis ${m.glas}</small></div>`).join('') || '<p>Alles dicht</p>'}</div>`;
-      if (a.phase === 'ende') html = `<h1>${{ sieg: 'Deck geschafft', huelle: 'Die Hülle ist weg', alleKo: 'Niemand ist mehr wach' }[a.ende]}</h1><p>${esc(a.spruch)}</p><p style="color:#93b8a8">${a.runde} Runden. Am Handy geht es weiter.</p>`;
+      if (a.phase === 'mission' && a.wahl) { const c = a.marines.find(m => m.id === a.wahl.chef); html = `<h1>${a.wahl.fest ? 'Der Auftrag steht' : 'Welcher Auftrag?'}</h1><div class="karten">${a.wahl.karten.map(k => missionskarte(k, a.wahl.fest ? k.id === a.wahl.fest ? 'gewaehlt' : 'weg' : '')).join('')}</div><p>${a.wahl.fest ? '&nbsp;' : `${esc(c.name)} entscheidet am Handy, die anderen stimmen ab`}</p>`; }
+      if (a.phase === 'ansage' && a.mission) html = `<h1>${a.mission.name}</h1><p style="max-width:820px;color:var(--schaum)">${a.mission.kurz}</p><p style="max-width:820px">${a.mission.sonder}</p>`;
+      if (a.phase === 'ende') html = `<h1>${{ sieg: a.mission ? a.mission.sieg : 'Deck geschafft', huelle: 'Die Hülle ist weg', alleKo: 'Niemand ist mehr wach' }[a.ende]}</h1><p>${esc(a.spruch)}</p><p style="color:#93b8a8">${a.runde} Runden. Am Handy geht es weiter.</p>`;
       if (a.phase === 'prost' && a.prost) {
         const los = Date.now() + a.prost.los;
         const mal = () => { const r = los - Date.now(); setzen(gross, a.prost.ergebnis ? `<h1>${a.prost.ergebnis === 'ja' ? 'Prost' : 'Zu ungleich'}</h1><p>${esc(a.szene)}</p>` : `<h1>Stoßt an</h1><div class="zahl">${r > 0 ? Math.ceil(r / 1000) : 'Jetzt'}</div><p>Bei „Jetzt“ alle gleichzeitig aufs Handy tippen</p>`); };
