@@ -2,7 +2,7 @@
 
 Ein kooperativer Dungeon-Crawler fürs Wohnzimmer: 2 bis 6 Space Marines gegen ein Alien und ein Raumschiff, das auseinanderfällt. Der Fernseher zeigt die Karte, jedes Handy ist ein Controller, und **das echte Glas vor dir ist deine Lebensleiste**.
 
-> **Stand:** Konzeptphase. Es gibt noch nichts zu spielen.
+> **Stand:** Konzeptphase mit einem ersten Mock: ein Deck zum Ausprobieren, siehe [docs/MOCK.md](docs/MOCK.md).
 
 ## Die Idee
 - **Dein Glas ist dein Leben:** 10 Striche, 10 Lebenspunkte. Bei einem Treffer hat dein Anzug ein Leck, und du trinkst bis zum neuen Strich.

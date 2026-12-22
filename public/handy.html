@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#082019"><title>Absolut Vacuum</title><link rel="icon" href="data:,"><link rel="stylesheet" href="stil.css">
+<style>#handy{position:fixed;inset:0;height:100dvh}</style></head>
+<body><div id="handy"></div>
+<script src="spiel.js"></script><script src="handy.js"></script>
+<script>
+let id = null, quelle = null; try { id = localStorage.getItem('av-id'); } catch (_) {}
+const merke = neu => { id = neu; try { neu ? localStorage.setItem('av-id', neu) : localStorage.removeItem('av-id'); } catch (_) {} };
+const handy = Handy.bauen(document.getElementById('handy'), async b => {
+  try {
+    const r = await (await fetch('api/befehl', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...b, id }) })).json();
+    if (b.art === 'beitreten' && r.id) { merke(r.id); verbinde(); }
+    if (b.art === 'verlassen') { merke(null); verbinde(); }
+    return r;
+  } catch (_) { return { fehler: 'Keine Verbindung. Ist das Handy im selben WLAN?' }; }
+});
+function verbinde() {
+  if (quelle) quelle.close();
+  quelle = new EventSource('events?id=' + encodeURIComponent(id || ''));
+  quelle.onmessage = e => handy.zeige(JSON.parse(e.data));
+}
+verbinde();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) verbinde(); });   // nach dem Sperrbildschirm sofort wieder da
+</script></body></html>

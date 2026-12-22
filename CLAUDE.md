@@ -1,6 +1,6 @@
 # Absolut Vacuum – Hinweise für Claude
 
-Kooperativer Dungeon-Crawler fürs Wohnzimmer, 2–6 Spieler: Fernseher = Karte, Handys = Controller, echtes Glas = Lebensleiste. **Stand: Konzeptphase, noch kein Code.** Spielregeln und Zahlen: `docs/KONZEPT.md` (vor jeder Änderung am Spiel lesen; ändert sich eine Regel, dort im selben PR nachziehen).
+Kooperativer Dungeon-Crawler fürs Wohnzimmer, 2–6 Spieler: Fernseher = Karte, Handys = Controller, echtes Glas = Lebensleiste. **Stand: Konzeptphase mit Mock** (`docs/MOCK.md`, Prüfung: `node code-pruefung/partien.js`). Spielregeln und Zahlen: `docs/KONZEPT.md` (vor jeder Änderung am Spiel lesen; ändert sich eine Regel, dort im selben PR nachziehen).
 
 ## Zusammenarbeit (wie bei QuizAbend)
 - **Alles auf Deutsch**: Oberfläche, Kommentare, Commits, PR-Texte.
