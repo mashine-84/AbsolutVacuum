@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Absolut Vacuum: TV und Handy</title>
-<meta name="claude:search" content="Spielbarer Mock des Koop-Dungeon-Crawlers Absolut Vacuum: oben das Fernsehbild mit der Schiffskarte von oben, darunter oder daneben das Handy, dessen ganzer Bildschirm ein Glas mit zehn Strichen ist. Man spielt einen Space Marine mit zwei Bots gegen ein Alien und ein kaputtes Schiff. Partyspiel, Sci-Fi-Horror mit trockenem Humor, flaschengrün und bernsteinfarben.">
+<meta name="claude:search" content="Spielbarer Mock des Koop-Dungeon-Crawlers Absolut Vacuum: oben das Fernsehbild mit der Schiffskarte von oben, darunter oder daneben das Handy, dessen ganzer Bildschirm ein Glas mit zehn Strichen ist. Man spielt einen Space Marine mit zwei Bots gegen ein Alien und ein kaputtes Schiff. Partyspiel, düsterer Sci-Fi-Horror mit trockenem Humor: abgenutzter Stahl, Lampenkegel im Dunst, Anzeigen in Bernstein.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><link rel="stylesheet" href="stil.css">
 <style>
 body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;min-height:760px}
@@ -9,7 +9,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;min-height
 @media(min-width:860px){body{grid-template:minmax(0,1fr)/minmax(0,1fr) 390px;gap:28px;padding:24px;align-items:center;min-height:0}#tv{position:relative}#handy{height:min(800px,100%);border:10px solid #02100b;border-radius:34px}}
 </style></head>
 <body><div id="tv"></div><div id="handy"></div>
-<script src="spiel.js"></script><script src="tv.js"></script><script src="handy.js"></script>
+<script src="spiel.js"></script><script src="three.min.js"></script><script src="figur3d.js"></script><script src="karte3d.js"></script><script src="tv.js"></script><script src="handy.js"></script>
 <script>{
 // Vorschau ohne Server: Spiel, Fernseher und ein Handy in einer Seite
 let id = null, tv, handy;

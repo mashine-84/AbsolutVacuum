@@ -3,7 +3,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const { Spiel } = require('./public/spiel.js');
-const PORT = Number(process.env.PORT) || 3100;   // QuizAbend nutzt 3000
+const PORT = Number(process.env.PORT) || 3200;   // QuizAbend nutzt 3000, Party 3100
 const ORDNER = path.join(__dirname, 'public');
 const ARTEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
