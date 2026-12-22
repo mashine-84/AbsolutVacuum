@@ -93,6 +93,7 @@ button,input{font:inherit;color:inherit}
 .tv.tief .trupp{left:36px;right:36px;top:636px;height:60px;gap:36px}
 .tv.tief .mann{align-items:flex-start;max-width:none}.tv.tief .mann>div{flex:1;position:relative;border-left:3px solid var(--c);padding-left:12px}
 .tv.tief .mann strong{display:inline;font-size:23px;font-weight:600}.tv.tief .mann em{display:inline;margin-left:10px;font:400 13px 'B612 Mono',monospace}
+.tv .mann strong span{font-weight:500;opacity:.72}.tv.tief .mann>div{white-space:nowrap;overflow:hidden}
 .tv.tief .mann .striche{margin-top:9px;height:13px;margin-right:38px}.tv.tief .mann .stand{position:absolute;right:0;bottom:-5px;font:400 21px 'B612 Mono',monospace}
 .tv.tief .knapp .striche i.an{background:var(--rot)}.tv.tief .knapp .stand{color:var(--rot)}
 .tv.tief .gross{z-index:3;background:rgba(2,4,5,.86);gap:14px}.tv.tief .lobby,.tv.tief .rotlicht{z-index:4}

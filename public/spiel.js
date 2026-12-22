@@ -24,12 +24,13 @@
   KANTEN.forEach(([a, b]) => { NACHBARN[a].push(b); NACHBARN[b].push(a); });
   const raumName = id => RAEUME.find(r => r.id === id).name;
 
+  // Jede Figur hat einen festen Nachnamen, angelehnt an eine Spirituosenmarke. Spieler wählen nur den Rufnamen. Im Spiel verliert niemand ein Wort darüber.
   const ROLLEN = {
-    captain: { name: 'Captain', kurz: 'Wählt die Mission, gibt jemandem eine dritte Aktion' },
-    techniker: { name: 'Techniker', kurz: 'Behebt einen Defekt mit einer Aktion' },
-    schuetze: { name: 'Schütze', kurz: 'Schießt auch in den Nachbarraum' },
-    sanitaeter: { name: 'Sanitäter', kurz: 'Trinkt 1 Strich, jemand füllt 2 auf' },
-    panzer: { name: 'Panzer', kurz: 'Zieht das Alien an und fängt Treffer ab' },
+    captain: { name: 'Captain', nach: 'Morgan', kurz: 'Wählt die Mission, gibt jemandem eine dritte Aktion' },
+    techniker: { name: 'Techniker', nach: 'Daniels', kurz: 'Behebt einen Defekt mit einer Aktion' },
+    schuetze: { name: 'Schütze', nach: 'Beam', kurz: 'Schießt auch in den Nachbarraum' },
+    sanitaeter: { name: 'Sanitäter', nach: 'Hendricks', kurz: 'Trinkt 1 Strich, jemand füllt 2 auf' },
+    panzer: { name: 'Panzer', nach: 'Smirnoff', kurz: 'Zieht das Alien an und fängt Treffer ab' },
   };
   const DEFEKTE = { riss: 'Hüllenriss', strom: 'Stromausfall', rohr: 'Rohrbruch' };
   // ---------- Missionen ----------
@@ -39,8 +40,8 @@
       schritte: [{ art: 'holen', ding: 'kern', was: 'Energiekern', orte: ['kern'], nach: 'aufzug', text: 'Energiekern zum Aufzug' }] },
     reserve: { name: 'Eiserne Reserve', gefahr: 1, kurz: 'Drei Vorratskisten stehen in Lager, Kühlraum und Bordbar. Bringt sie zum Aufzug.', sonder: 'Jede gerettete Kiste füllt das Fass um 2. Jeder trägt nur eine.', sieg: 'Vorräte gerettet',
       schritte: [{ art: 'holen', ding: 'kiste', was: 'Vorratskiste', orte: ['lager', 'kuehl', 'bar'], nach: 'aufzug', text: 'Vorratskisten zum Aufzug', fass: 2 }] },
-    letzter: { name: 'Der letzte Mann', gefahr: 2, kurz: 'Jemand von der Crew lebt noch. Findet ihn und bringt ihn zur Schleuse.', sonder: 'Wo er steckt, weiß niemand. Er hat Angst und macht jede Runde 1 Lärm.', sieg: 'Einer ist gerettet',
-      schritte: [{ art: 'holen', ding: 'mensch', was: 'Überlebender', orte: ['quartier', 'kranken', 'kuehl'], einer: true, nach: 'schleuse', text: 'Überlebenden zur Schleuse' }] },
+    letzter: { name: 'Der letzte Mann', gefahr: 2, kurz: 'Jameson, der Schiffskoch, lebt noch. Findet ihn und bringt ihn zur Schleuse.', sonder: 'Wo er steckt, weiß niemand. Er hat Angst und macht jede Runde 1 Lärm.', sieg: 'Jameson ist gerettet',
+      schritte: [{ art: 'holen', ding: 'mensch', was: 'Jameson', orte: ['quartier', 'kranken', 'kuehl'], einer: true, nach: 'schleuse', text: 'Jameson zur Schleuse' }] },
     notstrom: { name: 'Licht aus', gefahr: 2, kurz: 'Zieht die Hebel im Maschinenraum und in der Krankenstation in derselben Runde. Dann alle zum Aufzug.', sonder: 'Bis beide Hebel gezogen sind, bleibt es an Bord dunkel.', sieg: 'Das Licht brennt wieder',
       schritte: [{ art: 'hebel', orte: ['maschine', 'kranken'], tat: 'Hebel ziehen', text: 'Beide Hebel in einer Runde' }, { art: 'flucht', nach: 'aufzug', text: 'Alle zum Aufzug' }] },
     verschrotten: { name: 'Verschrotten', gefahr: 3, kurz: 'Legt Sprengladungen in Maschinenraum, Kühlraum und Krankenstation. Dann alle zurück zur Schleuse.', sonder: 'Nach der letzten Ladung verliert die Hülle jede Runde 2 mehr.', sieg: 'Rechtzeitig raus', huelle: 2,
@@ -49,7 +50,7 @@
       schritte: [{ art: 'arbeit', orte: ['brut'], n: 4, tat: 'Eier verbrennen', laerm: 2, text: 'Gelege verbrennen' }, { art: 'flucht', nach: 'aufzug', text: 'Alle zum Aufzug' }] },
   };
   const LAERM = { reparieren: 1, angreifen: 2, prost: 4 };
-  const BOTNAMEN = ['Okafor', 'Brandt', 'Yilmaz', 'Sorel', 'Novak'];
+  const BOTNAMEN = ['Mika', 'Toni', 'Kim', 'Robin', 'Alex'];
 
   // Zahlen zum Ausprobieren. Schaden und Tempo entsprechen Deck 2 (Jäger), weil der Mock nur ein Deck hat.
   const WERTE = { striche: 10, fassJe: 5, huelle: 20, alienSchaden: 2, alienJeMarine: 2, alienTempo: 2, nachMax: 10, planenMs: 60000, wahlMs: 60000, karten: 3 };
@@ -166,7 +167,7 @@
         if (this.phase !== 'lobby') return { fehler: 'Die Partie läuft schon. Warte auf die nächste.' };
         if (this.marines.length >= 5) return { fehler: 'Im Mock sind alle fünf Plätze belegt.' };
         const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 12);
-        if (!name) return { fehler: 'Bitte gib einen Namen ein.' };
+        if (!name) return { fehler: 'Bitte gib einen Rufnamen ein.' };
         const frei = Object.keys(ROLLEN).filter(r => !this.marines.some(x => x.rolle === r));
         const neu = { id: b.neueId || 'm' + (++this.nr), name, rolle: frei.includes(b.rolle) ? b.rolle : frei[0] };
         this.frisch(neu); this.marines.push(neu); this.melde();
@@ -271,7 +272,7 @@
     }
     fuehreAus(m) {
       const s = this.schrittJetzt(), t = this.tunIn(m.raum, m.id); if (!t) return false;
-      if (s.art === 'holen') { const d = this.dinge.find(x => x.raum === m.raum && !x.traeger && !x.da); d.traeger = m.id; d.raum = null; this.szene = s.ding === 'mensch' ? `${m.name} nimmt den Überlebenden mit` : `${m.name} trägt jetzt: ${s.was}`; this.sage(s.ding); }
+      if (s.art === 'holen') { const d = this.dinge.find(x => x.raum === m.raum && !x.traeger && !x.da); d.traeger = m.id; d.raum = null; this.szene = s.ding === 'mensch' ? `${m.name} nimmt Jameson mit` : `${m.name} trägt jetzt: ${s.was}`; this.sage(s.ding); }
       if (s.art === 'arbeit') { this.rest[m.raum]--; this.macheLaerm(m.raum, s.laerm || 1); this.szene = `${m.name}: ${s.tat}`; if (s.ding) this.dinge.push({ art: s.ding, raum: m.raum, traeger: null, da: true }); this.sage(s.ding || 'feuer'); }
       if (s.art === 'hebel') { this.gezogen.add(m.raum); this.macheLaerm(m.raum, 1); this.szene = `${m.name} zieht den Hebel`; }
       return true;
