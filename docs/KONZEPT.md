@@ -72,7 +72,7 @@ Das Spiel kann das Glas nicht sehen, es vertraut euch. Es zählt der Stand am Ha
 
 ### Wie viel trinkt man?
 
-Im Schnitt rund 450 ml pro Person und Spiel: 10 Striche im Glas plus 5 aus dem Fass. Funde und die Sanitäterin können etwas dazulegen. Weil das Fass ungleich verteilt werden darf, gilt eine Obergrenze von 10 nachgeschenkten Strichen pro Person. Mehr als 600 ml sind im 0,3-l-Glas also nie möglich.
+Im Schnitt rund 450 ml pro Person und Spiel: 10 Striche im Glas plus 5 aus dem Fass. Funde und der Sanitäter können etwas dazulegen. Weil das Fass ungleich verteilt werden darf, gilt eine Obergrenze von 10 nachgeschenkten Strichen pro Person. Mehr als 600 ml sind im 0,3-l-Glas also nie möglich.
 
 Gedacht ist das Spiel für Erwachsene mit alkoholischen Getränken. Die Glasgröße richtet sich nach der Stärke, die 10 Striche bleiben gleich:
 
@@ -127,14 +127,14 @@ Beim Angriff würfelst du einen W6. Ab 4 triffst du, bei 6 machst du doppelten S
 
 Alle starten mit 10 Strichen. Der Unterschied liegt in der Spezialaktion.
 
-| Rolle | Spezialaktion |
-| --- | --- |
-| Sanitäterin | Trinkt 1 Strich, jemand im selben Raum füllt 2 auf, ohne das Fass zu belasten |
-| Schildträger | Fängt den nächsten Treffer für jemanden im selben Raum ab |
-| Technikerin | Behebt einen Defekt mit einer Aktion statt zwei |
-| Späher | Scannt zwei Räume weit und zeigt sie allen am Fernseher |
-| Schwere Waffen | Schießt in den Nachbarraum, darf zweimal überladen |
-| Lockvogel | Macht Lärm: Das Alien kommt diese Runde zu ihm |
+| Rolle | Aufgabe | Spezialaktion |
+| --- | --- | --- |
+| Captain | Anführer | Schenkt jemandem im selben Raum eine zusätzliche Aktion |
+| Sanitäter | Heiler | Trinkt 1 Strich, jemand im selben Raum füllt 2 auf, ohne das Fass zu belasten |
+| Panzer | Tank | Fängt den nächsten Treffer für jemanden im selben Raum ab oder zieht das Alien aus dem Nachbarraum auf sich |
+| Schütze | Schaden | Schießt in den Nachbarraum, darf zweimal überladen |
+| Techniker | Reparatur | Behebt einen Defekt mit einer Aktion statt zwei |
+| Späher | Aufklärung | Scannt zwei Räume weit und zeigt sie allen am Fernseher |
 
 ### Gegner 1: Das Alien
 
