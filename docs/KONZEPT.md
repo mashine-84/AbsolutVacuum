@@ -141,16 +141,16 @@ Schon beim Planen zeigt der Fernseher, wo es laut wird. So könnt ihr euch abspr
 
 Alle starten mit 10 Strichen. Der Unterschied liegt in der Spezialaktion.
 
-Jede Figur hat einen festen **Nachnamen**, der an eine bekannte Spirituosenmarke erinnert. Beim Beitritt wählt man nur den **Rufnamen**: Aus Marcel wird Captain Marcel Morgan. Das ist der einzige Alkoholwitz im Spiel, und niemand an Bord verliert ein Wort darüber.
+Jede Figur hat einen festen **Nachnamen**, eine ganz leicht verfremdete Spirituosenmarke. Die Änderung hat meist einen düsteren Beiklang: Morgue ist die Leichenhalle, Denials leugnet jeden Schaden. Beim Beitritt wählt man nur den **Rufnamen**: Aus Marcel wird Captain Marcel Morgue. Das ist der einzige Alkoholwitz im Spiel, und niemand an Bord verliert ein Wort darüber.
 
 | Rolle | Nachname | Aufgabe | Spezialaktion |
 | --- | --- | --- | --- |
-| Captain | Morgan | Anführer | Wählt die Mission. Schenkt jemandem im selben Raum eine dritte Aktion in der nächsten Runde |
-| Sanitäter | Hendricks | Heiler | Trinkt 1 Strich, jemand im selben Raum füllt 2 auf, ohne das Fass zu belasten |
-| Panzer | Smirnoff | Tank | Fängt den nächsten Treffer für jemanden im selben Raum ab oder zieht das Alien aus dem Nachbarraum auf sich |
-| Schütze | Beam | Schaden | Schießt in den Nachbarraum, darf zweimal überladen |
-| Techniker | Daniels | Reparatur | Behebt einen Defekt mit einer Aktion statt zwei |
-| Späher | Walker | Aufklärung | Scannt zwei Räume weit und zeigt sie allen am Fernseher |
+| Captain | Morgue | Anführer | Wählt die Mission. Schenkt jemandem im selben Raum eine dritte Aktion in der nächsten Runde |
+| Sanitäter | Hendrips | Heiler | Trinkt 1 Strich, jemand im selben Raum füllt 2 auf, ohne das Fass zu belasten |
+| Panzer | Smirnuff | Tank | Fängt den nächsten Treffer für jemanden im selben Raum ab oder zieht das Alien aus dem Nachbarraum auf sich |
+| Schütze | Scream | Schaden | Schießt in den Nachbarraum, darf zweimal überladen |
+| Techniker | Denials | Reparatur | Behebt einen Defekt mit einer Aktion statt zwei |
+| Späher | Stalker | Aufklärung | Scannt zwei Räume weit und zeigt sie allen am Fernseher |
 
 ### Fähigkeiten: Stärker werden
 
@@ -234,12 +234,12 @@ Nicht gewählte Karten kommen unter den Stapel. Eine gespielte Mission kommt ers
 | --- | --- | --- | --- |
 | Bergung | 1 | Energiekern aus der Kernkammer zum Aufzug | Keine |
 | Eiserne Reserve | 1 | Drei Vorratskisten zum Aufzug | Jede Kiste füllt das Fass um 2, jeder trägt nur eine |
-| Der letzte Mann | 2 | Den Schiffskoch Jameson finden und zur Schleuse bringen | Sein Versteck ist unbekannt, er macht jede Runde 1 Lärm |
+| Der letzte Mann | 2 | Den Schiffskoch Flameson finden und zur Schleuse bringen | Sein Versteck ist unbekannt, er macht jede Runde 1 Lärm |
 | Licht aus | 2 | Zwei Hebel in derselben Runde ziehen, dann alle zum Aufzug | Bis dahin bleibt es dunkel |
 | Verschrotten | 3 | Drei Sprengladungen legen, dann alle zur Schleuse | Nach der letzten Ladung verliert die Hülle jede Runde 2 mehr |
 | Quarantäne | 3 | Das Gelege viermal verbrennen, dann alle zum Aufzug | Jedes Verbrennen macht 2 Lärm, das Alien wohnt dort |
 
-**Anzeige:** Fernseher und Handy zeigen den Auftrag die ganze Zeit mit Fortschritt. Zielräume sind markiert, und die passende Aktion heißt am Handy so, wie sie ist, zum Beispiel „Ladung legen“. Wo Jameson steckt, verrät keiner der Bildschirme.
+**Anzeige:** Fernseher und Handy zeigen den Auftrag die ganze Zeit mit Fortschritt. Zielräume sind markiert, und die passende Aktion heißt am Handy so, wie sie ist, zum Beispiel „Ladung legen“. Wo Flameson steckt, verrät keiner der Bildschirme.
 
 ## Technik: aufbauen auf QuizAbend
 

@@ -36,7 +36,7 @@
       return offen ? `<button class="auftragzeile gross" data-tu="auftrag"><b>${m.name}</b><span>${m.kurz}</span><em>${m.sonder}</em>${m.schritte.map(x => `<i class="${x.fertig ? 'fertig' : x.aktiv ? 'jetzt' : ''}">${x.text}${x.soll > 1 ? ` ${x.ist}/${x.soll}` : ''}</i>`).join('')}</button>`
         : `<button class="auftragzeile" data-tu="auftrag"><b>${m.name}</b><span>${s.text}${s.soll > 1 ? `, ${s.ist} von ${s.soll}` : ''}</span></button>`;
     }
-    const TRAEGT = { kern: 'trägt den Kern', kiste: 'trägt eine Kiste', mensch: 'führt Jameson' };
+    const TRAEGT = { kern: 'trägt den Kern', kiste: 'trägt eine Kiste', mensch: 'führt Flameson' };
     function planen() {
       const m = a.ich, hier = planRaum(plan.length), n = m.aktionen, voll = plan.length >= n, tun = a.tun[hier] && !plan.some(p => p.art === 'sammeln' && p.ort === hier && !/noch/.test(a.tun[hier].was)) ? a.tun[hier] : null, kisten = hier === 'lager' && !a.lagerLeer, d = a.defekte[hier];
       const mit = a.marines.filter(x => x.id !== m.id && x.raum === hier);
