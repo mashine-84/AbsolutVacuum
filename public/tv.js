@@ -43,6 +43,7 @@
     <path d="M0 -52C17 -50 20 -26 22 -6C24 14 12 30 0 34C-12 30 -24 14 -22 -6C-20 -26 -17 -50 0 -52Z" fill="#010806"/>
     <path d="M0 -44C8 -42 10 -30 9 -20M-12 0Q0 6 12 0M-10 10Q0 16 10 10M-7 20Q0 25 7 20" fill="none" stroke="#2f5a4a" stroke-width="2.5"/>`;
 
+  const striche = (n, max) => `<div class="striche">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'an' : ''}"></i>`).join('')}</div>`;
   function glasSvg(m, b = 46, ho = 76) {
     const y = v => ho - 6 - (ho - 12) * v / 10;
     return `<svg width="${b}" height="${ho}" viewBox="0 0 ${b} ${ho}"><path d="M5 ${y(m.glas)}H${b - 5}V${ho - 6}H5Z" fill="#eda321" ${m.glas ? '' : 'opacity="0"'}/>${m.glas ? `<path d="M5 ${y(m.glas) - 5}H${b - 5}v5H5z" fill="#f6ecd6"/>` : ''}
@@ -121,19 +122,20 @@
             <g clip-path="url(#fassform)"><rect width="248" height="236" fill="#061a14"/><g class="fluessig"><rect y="8" width="248" height="228" fill="#eda321"/><rect y="8" width="248" height="9" fill="#f6ecd6"/></g></g>
             <path d="M44 8H204Q236 118 204 228H44Q12 118 44 8Z" fill="none" stroke="#93b8a8" stroke-width="4"/><path d="M30 62H218M30 174H218" stroke="#93b8a8" stroke-width="7"/></svg>
           <h3 style="margin-top:8px">Hülle <span class="huelle"></span></h3><div class="platten">${'<i></i>'.repeat(20)}</div></div>
+        <div class="konsole"><p>Fass<b class="kfass"></b></p><div class="striche kf"></div><p>Hülle<b class="khuelle"></b></p><div class="striche kh"></div></div>
         <div class="szene"></div>
         <div class="bord"></div><div class="trupp"></div>
       </div>
       <div class="rotlicht"></div>
       <div class="gross" hidden></div>
-      <div class="lobby"><div class="links"><h1>Absolut<br>Vacuum</h1><p>Ein Trupp, ein Alien, ein Schiff ohne Zukunft. Stellt jedem ein Glas hin und macht zehn Striche daran.</p><div class="wer-da"></div></div>
+      <div class="lobby"><div class="links"><h1>Absolut <br>Vacuum</h1><p>Ein Trupp, ein Alien, ein Schiff ohne Zukunft. Stellt jedem ein Glas hin und macht zehn Striche daran.</p><div class="wer-da"></div></div>
         <div class="rechts"><div class="qr"></div><div>Mitspielen</div><small>${esc(adresse.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</small></div></div>
       <button class="tonknopf">Ton einschalten</button></div>`;
     const $ = s => wurzel.querySelector(s), buehne = $('.buehne'), ton = tonwerk();
     const setzen = (e, html) => { if (e._h !== html) { e._h = html; e.innerHTML = html; return true; } return false; };
     const passe = () => { const s = Math.min(wurzel.clientWidth / 1280, wurzel.clientHeight / 720); buehne.style.transform = `translate(${(wurzel.clientWidth - 1280 * s) / 2}px,${(wurzel.clientHeight - 720 * s) / 2}px) scale(${s})`; };
     new ResizeObserver(passe).observe(wurzel); passe();
-    if (adresse && root.QR) $('.qr').innerHTML = root.QR.toSvg(adresse, { light: '#eda321', dark: '#04140f' });
+    if (adresse && root.QR) $('.qr').innerHTML = root.QR.toSvg(adresse, { light: '#d8d2c0', dark: '#04140f' });
     else $('.rechts').innerHTML = '<div style="padding:0 40px;text-align:center;font-size:44px;line-height:1.05">Hier steht am Fernseher der QR-Code</div>';
     const tonAn = () => { ton.an(); setTimeout(() => { if (ton.laeuft()) { $('.tonknopf').hidden = true; ton.naehe(alt ? alt.naehe : 9); } }, 120); };
     $('.tonknopf').onclick = tonAn; addEventListener('keydown', tonAn, { once: true }); ton.an(); tonAn();   // im Kiosk-Modus ohne Klick
@@ -155,7 +157,7 @@
 
     function zeige(a) {
       const war = alt || {}; alt = a; if (karte3d) karte3d.zeige(a);
-      const lobby = a.phase === 'lobby'; $('.lobby').hidden = !lobby;
+      const lobby = a.phase === 'lobby'; $('.lobby').hidden = !lobby; wurzel.classList.toggle('wartet', lobby);
       if (lobby) {
         setzen($('.wer-da'), a.marines.map(m => `<div style="text-align:center;font-size:28px;font-weight:600"><svg width="92" height="78" viewBox="-34 -22 68 54">${marineSvg({ ...m, name: '' }).replace(/<g data-teil="(licht|kern)">.*?<\/g>/gs, '')}</svg><br>${esc(m.name)}<br><small style="font:400 18px Barlow;color:#93b8a8">${ROLLEN[m.rolle].name}</small></div>`).join(''));
         $('.gross').hidden = true; schreibe(''); ton.naehe(9); return;
@@ -192,7 +194,8 @@
       $('.fasszahl').textContent = a.fass; $('.huelle').textContent = a.huelle;
       $('.fluessig').style.transform = `translateY(${220 * (1 - (a.fassMax ? a.fass / a.fassMax : 0))}px)`;
       [...$('.platten').children].forEach((e, i) => e.classList.toggle('weg', i >= a.huelle));
-      setzen($('.trupp'), a.marines.map(m => `<div class="mann ${m.ko ? 'ko' : ''}">${glasSvg(m)}<div><strong>${esc(m.name)}</strong><em>${m.ko ? 'K.o., braucht Rettung' : ROLLEN[m.rolle].name + (a.phase === 'planen' ? m.fertig ? ', bereit' : ', plant noch' : '')}</em></div></div>`).join(''));
+      setzen($('.trupp'), a.marines.map(m => `<div class="mann ${m.ko ? 'ko' : ''} ${m.glas <= 3 ? 'knapp' : ''}" style="--c:${FARBE[m.rolle]}">${karte3d ? '' : glasSvg(m)}<div><strong>${esc(m.name)}</strong><em>${m.ko ? karte3d ? 'k.o.' : 'K.o., braucht Rettung' : karte3d && a.phase === 'planen' ? m.fertig ? 'bereit' : 'plant' : ROLLEN[m.rolle].name + (a.phase === 'planen' ? m.fertig ? ', bereit' : ', plant noch' : '')}</em>${karte3d ? striche(m.glas, 10) + `<b class="stand">${m.glas}</b>` : ''}</div></div>`).join(''));
+      if (karte3d) { $('.kfass').textContent = a.fass; $('.khuelle').textContent = a.huelle; setzen($('.kf'), striche(a.fass, a.fassMax)); setzen($('.kh'), striche(a.huelle, a.huelleMax)); $('.konsole').classList.toggle('schlimm', a.huelle <= 6); }
       setzen($('.szene'), a.szene && !['wurf', 'prost', 'leck', 'ende'].includes(a.phase) ? `<span>${esc(a.szene)}</span>` : '');
       if (a.spruch !== $('.bord')._t) schreibe(a.spruch);
       // Zeitbalken
@@ -202,7 +205,7 @@
       const gross = $('.gross'); clearInterval(prostUhr); gross.classList.toggle('offen', a.phase === 'wurf' || a.phase === 'prost');
       let html = '';
       if (a.phase === 'wurf' && a.wurf) html = `<h1>${esc(a.marines.find(m => m.id === a.wurf.id).name)}</h1>${a.wurf.wert ? wuerfel(a.wurf.wert) : '<p>Würfle am Handy</p>'}<p>${a.wurf.frage ? 'Daneben. Überladen und neu würfeln?' : a.wurf.wert ? esc(a.szene.includes('greift') ? '' : a.szene) + '&nbsp;' : 'Ab 4 ist es ein Treffer'}</p>`;
-      if (a.phase === 'leck') html = `<h1>An die Gläser</h1><div class="leckreihe">${a.marines.filter(m => m.echt !== m.glas).map(m => `<div>${glasSvg(m, 110, 190)}<br>${esc(m.name)}<small>${m.glas < m.echt ? 'trinkt' : 'schenkt nach'} bis ${m.glas}</small></div>`).join('') || '<p>Alles dicht</p>'}</div>`;
+      if (a.phase === 'leck') html = `<h1>An die Gläser</h1><div class="leckreihe">${a.marines.filter(m => m.echt !== m.glas).map(m => `<div>${karte3d ? `<div class="zahl">${m.glas}</div>` : glasSvg(m, 110, 190) + '<br>'}${esc(m.name)}<small>${m.glas < m.echt ? 'trinkt' : 'schenkt nach'} bis ${m.glas}</small></div>`).join('') || '<p>Alles dicht</p>'}</div>`;
       if (a.phase === 'ende') html = `<h1>${{ sieg: 'Deck geschafft', huelle: 'Die Hülle ist weg', alleKo: 'Niemand ist mehr wach' }[a.ende]}</h1><p>${esc(a.spruch)}</p><p style="color:#93b8a8">${a.runde} Runden. Am Handy geht es weiter.</p>`;
       if (a.phase === 'prost' && a.prost) {
         const los = Date.now() + a.prost.los;
@@ -217,7 +220,7 @@
       if (/Treffer|Volltreffer/.test(a.szene) && a.szene !== war.szene) ton.schuss();
       if (Object.keys(a.defekte).length > Object.keys(war.defekte || {}).length) ton.alarm();
       if (a.prost && a.prost.ergebnis && !(war.prost && war.prost.ergebnis)) ton.klirr();
-      $('.rotlicht').style.opacity = a.treffer ? .24 : 0;
+      $('.rotlicht').style.opacity = a.treffer ? karte3d ? .06 : .24 : 0;
     }
     return { zeige, ton: tonAn };
   }

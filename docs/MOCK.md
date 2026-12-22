@@ -10,7 +10,7 @@ Er soll zeigen, wie sich das Spiel auf Fernseher und Handy anfühlt. Er ist kein
 
 Ohne Handys: `http://localhost:3200/demo` zeigt Fernseher und ein Handy auf einer Seite.
 
-**Leistung:** Das Fernsehbild ist 3D und braucht einen Laptop oder Mini-PC. Der Raspberry Pi 3 ist dafür zu schwach, dort (und überall, wo 3D nicht geht) hilft die gezeichnete Karte: `http://localhost:3200/tv?flach=1`.
+**Leistung:** Ist der Rechner zu langsam, senkt das Bild von selbst die Auflösung und lässt dann den Schatten weg. Das Fernsehbild ist 3D und braucht einen Laptop oder Mini-PC. Der Raspberry Pi 3 ist dafür zu schwach, dort (und überall, wo 3D nicht geht) hilft die gezeichnete Karte: `http://localhost:3200/tv?flach=1`.
 
 ## Was drin ist
 - 1 bis 4 Spieler, Bots füllen auf Wunsch auf drei Marines auf
@@ -30,8 +30,9 @@ Das Alien hat die Werte von Deck 2 (2 Schaden, 2 Räume pro Runde), damit an ein
 | --- | --- |
 | `public/spiel.js` | Alle Regeln, ohne Netzwerk und Bildschirm. Zahlen in `WERTE`, Sätze in `SPRUECHE` |
 | `public/tv.js`, `public/handy.js` | Bild und Ton je Gerät, `public/stil.css` für beide |
-| `public/karte3d.js` | Das Schiff in 3D: Kamera, Licht, Marines, Alien |
-| `public/modelle.js`, `public/three.min.js` | Aus [Party](https://github.com/mashine-84/Party) übernommen, unverändert: bewegt die Figuren, zeichnet 3D |
+| `public/karte3d.js` | Das Schiff in 3D: Kamera, Licht, Dunst, Filmlook |
+| `public/figur3d.js` | Bewegt Marines und Alien über ihr Skelett |
+| `public/three.min.js` | 3D-Bibliothek Three.js, dieselbe wie in Party |
 | `werkstatt/` | Baut die Modelle in Blender, siehe [werkstatt/LIESMICH.md](../werkstatt/LIESMICH.md) |
 | `server.js` | Verteilt den Stand per SSE, nimmt Befehle an, Port 3200 (`PORT` ändert ihn) |
 | `code-pruefung/partien.js` | Spielt 400 Partien ohne Bildschirm durch |

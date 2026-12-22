@@ -1,20 +1,30 @@
 # Modell-Werkstatt
 
-Alle 3D-Modelle entstehen in Blender per Skript. Perspektive und Werkzeug stammen aus Party, die Figuren sind eigene.
-
-- `marines.py`: die Marines mit Skelett (Techniker, Schütze, Sanitäter, Panzer), rund 20 Sekunden je Figur → `public/modelle/<rolle>.fig`
-- `objekte.py`: Alien, Räume, Einrichtung, Defekte, rund 5 Sekunden → `public/modelle/objekte.bin`
-- `figurenbau.py`: das Werkzeug dahinter, aus `mashine-84/Party`
+Alle 3D-Modelle und das Raumlicht entstehen in Blender per Skript. Es gibt keine Dateien aus fremden Quellen.
 
 ```
 pip install bpy scikit-image scipy pillow
-python3 werkstatt/marines.py            # alle, oder nur einzelne: marines.py panzer
-python3 werkstatt/objekte.py --blend    # legt zusätzlich werkstatt/objekte.blend an, zum Ansehen in Blender
+python3 werkstatt/figuren.py                 # Marines und Alien, rund 50 Sekunden je Figur; einzeln: figuren.py panzer
+python3 werkstatt/raeume.py --schnell bar    # ein Raum mit grobem Licht, rund 12 Sekunden, zum Ausprobieren
+python3 werkstatt/raeume.py                  # alles in voller Qualität, 2 bis 3 Minuten je Raum
 ```
 
-## Stil
-- Marines: Vinyl-Spielzeug wie in Party, offenes Visier mit Gesicht, eine Farbe je Rolle, Werkzeug in der Hand. Der Tank auf dem Rücken zeigt den echten Stand des Glases (setzt `karte3d.js` ein).
-- Neue Rolle: Eintrag in `ROLLEN`, Ausrüstung am Ende von `marine()`. Maße nicht ändern, `public/modelle.js` verlässt sich darauf.
-- Das Alien ist kein Spielzeug: dunkel, nass, Fühler statt Augen, ein Rüssel. Der Sack auf dem Rücken füllt sich mit dem, was es euch wegtrinkt. Ein eigener Entwurf, keine Anleihen bei Filmen.
-- Räume: Puppenhaus ohne Dach, Mitte vorn bleibt frei für die Marines. Unentdeckte Räume tragen ein Dach.
-- Bernstein nur für Flüssigkeit und Anzeigen, Rot nur für Gefahr und Schalter.
+| Datei | Inhalt |
+| --- | --- |
+| `figuren.py` | Marines und Alien: Formen, Farben, Schmutz, Gelenke |
+| `figurenbau.py` | Das Werkzeug dahinter, aus `mashine-84/Party`: Formen verschmelzen, Netz, Texturen, Skelett |
+| `moebel.py` | Bausteine (Kiste, Rohr, freie Form) und die Einrichtung je Raum |
+| `raeume.py` | Raumhülle, Leuchten, Metalle, Waffen, Dach; berechnet das Licht mit Cycles |
+
+## Stil (vom Besitzer gewünscht, 22.12.2026)
+- **Realistisch und düster**, die Stimmung alter Sci-Fi-Horrorfilme. Der erste Entwurf mit Spielzeugfiguren wurde abgelehnt.
+- **Aus Party kommt nur die Perspektive:** schräg von vorn oben, folgt den Figuren.
+- **Schiff:** ein Arbeitsschiff, keine saubere Zukunft. Blanke Kanten, Rost, Laufspuren, Rohre, Kabel, nasser Boden, einzelne Leuchtröhren. Jeder Raum hat eine eigene Lichtfarbe.
+- **Marines:** echte Proportionen, geschlossener Helm, kein Gesicht. Rollenfarbe nur auf Schulter, Brust und Helmstreifen. Der leuchtende Tank auf dem Rücken zeigt den Stand des Glases.
+- **Alien:** ein eigener Entwurf, keine Kopie aus einem Film. Ausgezehrter Jäger auf vier zu langen Gliedern, keine Augen, ein Ringmaul wie ein Neunauge. Der Sack auf dem Rücken füllt sich mit dem, was es euch wegtrinkt.
+- **Farben:** Bernstein ist Flüssigkeit und Anzeige, Rot ist Gefahr. Sonst fast keine Farbe.
+
+## Gut zu wissen
+- Räume und Türen in `raeume.py` müssen zu `RAEUME` und `KANTEN` in `public/spiel.js` passen.
+- Rückwände, die jemanden im Raum dahinter verdecken würden, schneidet `public/karte3d.js` ab.
+- Neue Rolle: Eintrag in `ROLLEN` (`figuren.py`), Waffe `w_<rolle>` in `raeume.py`, Farbe `SPUR` in `karte3d.js`.

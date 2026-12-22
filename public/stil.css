@@ -5,6 +5,7 @@
 @font-face{font-family:'Barlow Condensed';font-weight:700;src:url(schrift/barlow-condensed-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:Barlow;font-weight:400;src:url(schrift/barlow-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Barlow;font-weight:600;src:url(schrift/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'B612 Mono';font-weight:400;src:url(schrift/b612-mono-latin-400-normal.woff2) format('woff2')}
 :root{--tief:#04140f;--grund:#082019;--platte:#0f3529;--kante:#2b6a55;--matt:#93b8a8;--schaum:#f6ecd6;--bier:#eda321;--biertief:#a8620c;--rot:#e5412d;
   --eng:'Barlow Condensed','Arial Narrow',sans-serif;--text:Barlow,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -65,25 +66,50 @@ button,input{font:inherit;color:inherit}
 .tv .lobby .rechts small{font:600 21px var(--text)}
 .tv .tonknopf{position:absolute;right:16px;bottom:16px;border:0;background:var(--platte);color:var(--schaum);padding:12px 20px;font-size:22px;font-weight:600;cursor:pointer;z-index:5}
 
-/* 3D-Karte: Das Bild füllt die Bühne, die Anzeigen liegen darüber */
+/* ===== 3D: Das Bild füllt die Bühne, darüber nüchterne Anzeigen wie an einem alten Bordterminal ===== */
 .tv .raumbild,.tv .schilder{position:absolute;left:0;top:0;width:1280px;height:720px}
 .tv .schilder{overflow:hidden;pointer-events:none}
-.tv .schild{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600}
-.tv .ort{font-size:21px;line-height:1.1;text-shadow:0 0 5px var(--tief),0 0 5px var(--tief),0 0 2px var(--tief)}
-.tv .ort b{font-weight:600}.tv .ort b.zu{color:var(--matt)}
-.tv .ort i{font-style:normal;text-shadow:none;margin-left:8px;padding:1px 8px 2px;font-size:19px;font-weight:700}
-.tv .ort .d{background:var(--rot);color:#fff}.tv .ort .l{background:var(--schaum);color:var(--tief)}
-.tv .wer3{font-size:20px;text-shadow:0 0 5px var(--tief),0 0 5px var(--tief),0 0 2px var(--tief)}
-.tv.tief .spielfeld::after{content:'';position:absolute;left:0;right:0;bottom:0;height:230px;background:linear-gradient(transparent,var(--tief) 62%);pointer-events:none}
-.tv.tief .spielfeld::before{content:'';position:absolute;right:0;top:0;width:330px;height:100%;background:linear-gradient(90deg,transparent,rgba(4,20,15,.9) 38%);pointer-events:none;z-index:1}
-.tv.tief :is(.kopf,.vorrat,.szene,.bord,.trupp,.uhr){z-index:2}
-.tv.tief .szene{text-shadow:0 0 8px var(--tief),0 0 8px var(--tief)}
-.tv.tief .gross{z-index:3}.tv.tief .lobby,.tv.tief .rotlicht{z-index:4}
-.tv.tief .gross.offen{background:linear-gradient(90deg,rgba(4,20,15,.94) 22%,rgba(4,20,15,.55) 38%,transparent 56%);align-items:flex-start;text-align:left;padding-left:56px}
-.tv.tief .gross.offen h1{font-size:72px}.tv.tief .gross.offen p{max-width:360px;font-size:25px}.tv.tief .gross.offen .zahl{font-size:190px}.tv.tief .gross.offen .rollt{width:170px;height:170px}
+.tv .konsole{display:none}
+.tv.tief{--tief:#020405;--schaum:#d8d2c0;--matt:#87857a;--bier:#e39a34;--rot:#d23a24;--dunst:0 0 6px #000,0 0 3px #000}
+.tv.tief .schatten,.tv.tief .vorrat{display:none}
+.tv .schild{position:absolute;left:0;top:0;white-space:nowrap}
+.tv .ort{font:400 15px/1.3 'B612 Mono',monospace;color:#b9b4a4;text-shadow:var(--dunst)}
+.tv .ort b{font-weight:400}.tv .ort b.zu{color:#6d6b62}
+.tv .ort i{font-style:normal;margin-left:9px;padding:1px 7px 2px;text-shadow:none}
+.tv .ort .d{background:var(--rot);color:#fff}.tv .ort .l{color:#0a0805;background:var(--bier)}
+.tv .wer3{font:600 19px/1 var(--eng);color:var(--schaum);text-shadow:var(--dunst);padding-bottom:5px;border-bottom:2px solid var(--c)}
+.tv.tief .spielfeld::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 62%,rgba(2,4,5,.93) 86%),linear-gradient(90deg,transparent 74%,rgba(2,4,5,.8));pointer-events:none}
+.tv.tief :is(.kopf,.konsole,.szene,.bord,.trupp,.uhr){z-index:2}
+.tv.tief .kopf{left:36px;right:36px;top:26px;font:400 16px 'B612 Mono',monospace;color:var(--matt)}
+.tv.tief .kopf b{font:400 16px 'B612 Mono',monospace;color:var(--schaum)}.tv.tief .kopf .lage{font-size:18px;color:var(--bier)}
+.tv.tief .uhr{height:3px;background:var(--bier)}
+.tv.tief .konsole{display:block;position:absolute;right:36px;top:76px;width:196px;font:400 16px 'B612 Mono',monospace;color:var(--matt)}
+.tv.tief .konsole p{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px}.tv.tief .konsole p b{font-weight:400;font-size:30px;color:var(--schaum)}
+.tv.tief .striche{display:flex;gap:2px;height:16px}.tv.tief .striche i{flex:1;background:#2a2a26}.tv.tief .striche i.an{background:var(--bier)}
+.tv.tief .konsole .striche .striche{flex:1}.tv.tief .kh .striche i.an{background:var(--schaum)}.tv.tief .schlimm .kh .striche i.an{background:var(--rot)}
+.tv.tief .bord{left:36px;top:590px;width:1208px;height:30px;font:400 19px/30px 'B612 Mono',monospace;color:var(--bier);text-shadow:0 0 12px rgba(227,154,52,.45)}
+.tv.tief .bord span{display:none}
+.tv.tief .szene{top:546px;left:36px;width:940px;text-align:left;font-size:30px;font-weight:600;text-shadow:var(--dunst)}
+.tv.tief .trupp{left:36px;right:36px;top:636px;height:60px;gap:36px}
+.tv.tief .mann{align-items:flex-start;max-width:none}.tv.tief .mann>div{flex:1;position:relative;border-left:3px solid var(--c);padding-left:12px}
+.tv.tief .mann strong{display:inline;font-size:23px;font-weight:600}.tv.tief .mann em{display:inline;margin-left:10px;font:400 13px 'B612 Mono',monospace}
+.tv.tief .mann .striche{margin-top:9px;height:13px;margin-right:38px}.tv.tief .mann .stand{position:absolute;right:0;bottom:-5px;font:400 21px 'B612 Mono',monospace}
+.tv.tief .knapp .striche i.an{background:var(--rot)}.tv.tief .knapp .stand{color:var(--rot)}
+.tv.tief .gross{z-index:3;background:rgba(2,4,5,.86);gap:14px}.tv.tief .lobby,.tv.tief .rotlicht{z-index:4}
+.tv.tief .gross h1{font-size:64px;font-weight:600}.tv.tief .gross p{font:400 20px/1.5 'B612 Mono',monospace;color:var(--bier)}
+.tv.tief .leckreihe{gap:80px}.tv.tief .leckreihe .zahl{font-size:190px;color:var(--bier);text-shadow:0 0 40px rgba(227,154,52,.5)}.tv.tief .leckreihe div{font-size:30px}.tv.tief .leckreihe small{font:400 17px 'B612 Mono',monospace}
+.tv.tief .gross.offen{background:linear-gradient(90deg,rgba(2,4,5,.9) 12%,rgba(2,4,5,.4) 34%,transparent 52%);align-items:flex-start;text-align:left;padding-left:56px}
+.tv.tief .gross.offen p{max-width:330px;font-size:18px}.tv.tief .gross.offen .zahl{font-size:170px;font-weight:600}.tv.tief .gross.offen .rollt{width:140px;height:140px}
+.tv.tief .lobby{background:linear-gradient(90deg,transparent 45%,rgba(2,4,5,.88) 74%),linear-gradient(transparent 40%,rgba(2,4,5,.9))}
+.tv.tief.wartet :is(.kopf,.konsole,.szene,.bord,.trupp,.uhr){visibility:hidden}.tv.tief .lobby h1 br{display:none}.tv.tief .lobby h1{white-space:nowrap}
+.tv.tief .lobby .links{padding:0 0 0 56px;justify-content:flex-end}
+.tv.tief .lobby h1{order:2;font-size:92px;font-weight:500;letter-spacing:5px;line-height:.95}.tv.tief .lobby p{order:3;max-width:620px;margin:16px 0 52px;font:400 17px/1.6 'B612 Mono',monospace;color:var(--matt)}.tv.tief .lobby .wer-da{display:none}
+.tv.tief .lobby .rechts{background:none;color:var(--schaum);gap:12px;font-size:28px;font-weight:600}.tv.tief .lobby .rechts::before{display:none}.tv.tief .lobby .rechts small{font:400 17px 'B612 Mono',monospace;color:var(--bier)}
+.tv.tief .lobby .qr{width:230px;height:230px}
+.tv.tief .tonknopf{background:none;border:1px solid #57564e;font:400 14px 'B612 Mono',monospace;padding:8px 12px;right:36px;top:20px;bottom:auto}
 
 /* ===== Handy: Der ganze Bildschirm ist das Glas. Rechts bleibt ein Streifen frei, damit man den Stand immer sieht. ===== */
-.handy{position:relative;width:100%;height:100%;overflow:hidden;background:var(--grund);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.handy{--tief:#050607;--grund:#0b0d0d;--platte:#1d1f1d;--kante:#45483f;--matt:#a09c8e;--schaum:#dcd6c4;--bier:#d48724;--biertief:#5e3206;--rot:#c5301c;position:relative;width:100%;height:100%;overflow:hidden;background:var(--grund);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .handy .bier{position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(var(--bier),var(--biertief));transform-origin:50% 100%;transition:transform 1.8s cubic-bezier(.4,0,.3,1)}
 .handy .schaumkrone{position:absolute;left:0;right:0;top:0;height:9px;background:var(--schaum);transition:transform 1.8s cubic-bezier(.4,0,.3,1)}
 .handy .skala{position:absolute;right:0;top:0;bottom:0;width:44px;pointer-events:none}
@@ -112,7 +138,7 @@ button,input{font:inherit;color:inherit}
 .handy .taten{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .handy .taten button{height:50px;border:0;background:var(--platte);font:600 16.5px/1.05 var(--eng);cursor:pointer;padding:2px 4px}
 .handy .taten button small{display:block;font:400 12px var(--text);color:var(--matt);margin-top:2px}
-.handy .taten button:disabled,.handy .taten button:disabled small{color:#5d8876;background:#0a271e}
+.handy .taten button:disabled,.handy .taten button:disabled small{color:#77766c;background:#121312}
 .handy .haupt{min-height:56px;border:0;background:var(--schaum);color:var(--tief);font:700 23px var(--eng);cursor:pointer;width:100%}
 .handy .haupt:disabled{opacity:.5}
 .handy .neben{min-height:48px;border:2px solid var(--schaum);background:var(--tief);font:600 19px var(--eng);cursor:pointer;width:100%}

@@ -1,5 +1,5 @@
 # Baut die Figuren in Blender: Grundform aus weich verschmolzenen Körpern -> feines Netz -> Spielmodell mit Textur, Relief und Skelett-Gewichten
-# Aus mashine-84/Party (werkstatt/figuren/bau.py) übernommen. Die Marines stehen in marines.py.
+# Aus mashine-84/Party (werkstatt/figuren/bau.py) übernommen. Die Figuren selbst stehen in figuren.py.
 import bpy, numpy as np, sys, json, struct, io, math, time, os
 from skimage.measure import marching_cubes
 from PIL import Image
@@ -70,28 +70,29 @@ def feld(f,q,fein=True):
     d=None
     for _,p,k,_ in f.teile:e=p(q);d=e if d is None else smin(d,e,k)
     for p,k in f.ab:d=smax(d,-p(q),k)
+    if fein:d=d+f.relief(q)
     if fein:
         for p in f.rillen:d=smax(d,-p(q),.012)
         for y,t in getattr(f,'ringe',[]):
             m=(np.hypot(q[...,0],q[...,2])<.47)&(np.abs(q[...,1]-y)<.05);d=np.where(m,d+t*np.exp(-((q[...,1]-y)/.0065)**2),d)
         for p in getattr(f,'nieten',[]):d=smin(d,p(q),.004)
     return d
-GR=['becken','brust','kopf','armL','armR','uarmL','uarmR','handL','handR','beinL','beinR','fussL','fussR','schwanz1','schwanz2']
+GR=['becken','brust','kopf','armL','armR','uarmL','uarmR','handL','handR','beinL','beinR','schL','schR','fussL','fussR','schwanz1','schwanz2']
 def gewichte(f,v):
     g={}
     for n,p,_,_ in f.teile:e=p(v);g[n]=np.minimum(g[n],e) if n in g else e
-    n=list(g);D=np.stack([g[k] for k in n],1);W=np.exp(-(D-D.min(1,keepdims=True))*(26 if not f.meta['ding'] else 220));W/=W.sum(1,keepdims=True);o=np.zeros((len(v),len(GR)),np.float32)
-    t=np.clip((v[:,1]-.66)/.84,0,1);b=np.stack([np.clip(1-2*t,0,1),1-np.abs(2*t-1),np.clip(2*t-1,0,1)],1)
+    n=list(g);D=np.stack([g[k] for k in n],1);W=np.exp(-(D-D.min(1,keepdims=True))*f.hart);W/=W.sum(1,keepdims=True);o=np.zeros((len(v),len(GR)),np.float32)
+    b=f.rumpf(v)
     for i,k in enumerate(n):
-        if k=='rumpf':o[:,:3]+=W[:,i:i+1]*(b if f.meta['ding'] else np.stack([b[:,0],b[:,1]+b[:,2]*.8,b[:,2]*.2],1))
+        if k=='rumpf':o[:,:3]+=W[:,i:i+1]*b
         else:o[:,GR.index(k)]+=W[:,i]
     idx=np.argsort(-o,1)[:,:4];w=np.take_along_axis(o,idx,1);return idx.astype(np.uint8),(w/w.sum(1,keepdims=True)).astype(np.float32)
 def netz(name,v,t):
     m=bpy.data.meshes.new(name);m.from_pydata(v.tolist(),[],t.tolist());m.update();o=bpy.data.objects.new(name,m);bpy.context.collection.objects.link(o);m.shade_smooth();return o
 def baue(f,N=1024,dreiecke=9000):
     t0=time.time();bpy.ops.wm.read_factory_settings(use_empty=True)
-    lo=np.array([-1.2,-.03,-.6],np.float32);hi=np.array([1.2,2.5,1.0],np.float32);h=.0105;ax=[np.arange(lo[i],hi[i],h,dtype=np.float32) for i in range(3)];F=np.empty([len(a) for a in ax],np.float32)
-    for i in range(0,len(ax[0]),16):F[i:i+16]=feld(f,np.stack(np.meshgrid(ax[0][i:i+16],ax[1],ax[2],indexing='ij'),-1))
+    lo,hi=(np.array(x,np.float32) for x in f.kasten);h=f.fein;ax=[np.arange(lo[i],hi[i],h,dtype=np.float32) for i in range(3)];F=np.empty([len(a) for a in ax],np.float32)
+    for i in range(0,len(ax[0]),8):F[i:i+8]=feld(f,np.stack(np.meshgrid(ax[0][i:i+8],ax[1],ax[2],indexing='ij'),-1))
     v,t,_,_=marching_cubes(F,0,spacing=(h,h,h));v=v+lo
     # Punkte genau auf die Fläche ziehen
     v=v.astype(np.float32)
@@ -109,19 +110,15 @@ def baue(f,N=1024,dreiecke=9000):
     def backe(art,s):
         im=bpy.data.images.new(art,N,N,float_buffer=True,alpha=False);im.colorspace_settings.name='Non-Color';kn.image=im;sc.cycles.samples=s;bpy.ops.object.bake(type=art);a=np.empty(N*N*4,np.float32);im.pixels.foreach_get(a);return a.reshape(N,N,4)[...,:3]
     pos=backe('POSITION',1);nor=backe('NORMAL',1);ao=backe('AO',24)[...,0];print('gebacken',round(time.time()-t0,1),'s')
-    col=np.empty((N,N,3),np.float32);rau=np.empty((N,N),np.float32)
-    for i in range(0,N,64):col[i:i+64],rau[i:i+64]=f.farbe(pos[i:i+64])
+    col=np.empty((N,N,3),np.float32);rau=np.empty((N,N),np.float32);met=np.empty((N,N),np.float32)
+    for i in range(0,N,64):col[i:i+64],rau[i:i+64],met[i:i+64]=f.farbe(pos[i:i+64],ao[i:i+64])
     from scipy.ndimage import gaussian_filter
     ao=gaussian_filter(ao,1.2);tint=(1-(1-ao)*.75);col=col*np.stack([tint**.85,tint,tint**1.02],-1)
     me=tief.data;me.calc_loop_triangles();lp=np.empty(len(me.loops),np.int32);me.loops.foreach_get('vertex_index',lp);uv=np.empty(len(me.loops)*2,np.float32);me.uv_layers.active.data.foreach_get('uv',uv);uv=uv.reshape(-1,2);tr=np.empty(len(me.loop_triangles)*3,np.int32);me.loop_triangles.foreach_get('loops',tr)
     vk=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',vk);vk=vk.reshape(-1,3);nn=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('normal',nn);nn=nn.reshape(-1,3)
     s=np.concatenate([lp[:,None].astype(np.float64),np.round(uv,5)],1);_,erst,inv=np.unique(s,axis=0,return_index=True,return_inverse=True);inv=inv.reshape(-1);P=vk[lp[erst]];NO=nn[lp[erst]];UV=uv[erst];IX=inv[tr].astype(np.uint32);J,WG=gewichte(f,P)
     def bild(a,q):b=io.BytesIO();Image.fromarray((np.clip(a[::-1],0,1)*255+.5).astype(np.uint8)).save(b,'WEBP',quality=q,method=6);return b.getvalue()
-    orm=np.stack([ao,rau,np.zeros_like(rau)],-1);bilder=[bild(col,90),bild(nor,92),bild(orm,82)]
-    # Mundfläche: Gitter auf die Schnauze gelegt
-    c=f.meta['mund'];n=14;gx,gy=np.meshgrid(np.linspace(-.5,.5,n),np.linspace(-.5,.5,n));q=np.stack([c['c'][0]+gx*c['w'],c['c'][1]+gy*c['h'],np.full_like(gx,.95)],-1).reshape(-1,3).astype(np.float32)
-    for _ in range(90):q[:,2]-=np.clip(feld(f,q,False),-.05,.05)*.7
-    q[:,2]+=.006;f.meta['mund']['gitter']=[round(float(a),4) for a in q.reshape(-1)];f.meta['mund']['n']=n
+    orm=np.stack([ao,rau,met],-1);bilder=[bild(col,90),bild(nor,92),bild(orm,82)]
     kopf=dict(f.meta,name=f.name,knochen=GR,ecken=len(P),index=len(IX),bilder=[len(b) for b in bilder]);roh=b''.join([P.astype('<f4').tobytes(),NO.astype('<f4').tobytes(),UV.astype('<f4').tobytes(),(WG*65535+.5).astype('<u2').tobytes(),J.tobytes(),IX.astype('<u4').tobytes()]+bilder);js=json.dumps(kopf).encode();js+=b' '*(-len(js)%4)
     open(AUS+f.name+'.fig','wb').write(struct.pack('<I',len(js))+js+roh)
     print(f.name,'fertig',len(P),'Ecken',len(IX)//3,'Dreiecke',(len(js)+len(roh))//1024,'KB',round(time.time()-t0,1),'s')
