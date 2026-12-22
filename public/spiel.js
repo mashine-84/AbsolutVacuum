@@ -25,12 +25,13 @@
   const raumName = id => RAEUME.find(r => r.id === id).name;
 
   // Jede Figur hat einen festen Nachnamen, eine ganz leicht verfremdete Spirituosenmarke. Spieler wählen nur den Rufnamen. Im Spiel verliert niemand ein Wort darüber.
+  // Captain ist keine Klasse, sondern ein Amt: Einer aus dem Trupp hat es zusätzlich zu seiner Klasse (siehe captain()).
   const ROLLEN = {
-    captain: { name: 'Captain', nach: 'Morgue', kurz: 'Wählt die Mission, gibt jemandem eine dritte Aktion' },
     techniker: { name: 'Techniker', nach: 'Denials', kurz: 'Behebt einen Defekt mit einer Aktion' },
     schuetze: { name: 'Schütze', nach: 'Scream', kurz: 'Schießt auch in den Nachbarraum' },
     sanitaeter: { name: 'Sanitäter', nach: 'Hendrips', kurz: 'Trinkt 1 Strich, jemand füllt 2 auf' },
     panzer: { name: 'Panzer', nach: 'Smirnuff', kurz: 'Zieht das Alien an und fängt Treffer ab' },
+    funker: { name: 'Funker', nach: 'Morgue', kurz: 'Gibt jemandem im Raum eine dritte Aktion' },
   };
   const DEFEKTE = { riss: 'Hüllenriss', strom: 'Stromausfall', rohr: 'Rohrbruch' };
   // ---------- Missionen ----------
@@ -84,7 +85,7 @@
     constructor({ beiAenderung = () => {}, tempo = 1, zufall = Math.random } = {}) {
       this.melde = beiAenderung; this.tempo = tempo; this.zufall = zufall;
       this.lauf = 0; this.nr = 0; this.stapel = [];   // Missionsdeck: gespielte Karten kommen erst wieder, wenn alle durch sind
-      this.marines = []; this.bots = true;
+      this.marines = []; this.bots = true; this.captainId = null;
       this.zuruecksetzen();
     }
 
@@ -111,6 +112,8 @@
       if (!frei.length) return;         // kein Spruch zweimal am Abend, dann lieber still
       const s = this.eins(frei); schon.push(s); this.spruch = s;
     }
+    // Wer zuerst beitritt, ist Captain. In der Lobby kann er das Amt abgeben. Bots sind es nie.
+    captain() { return this.marines.find(m => m.id === this.captainId && !m.bot) || this.marines.find(m => !m.bot) || null; }
     lebende() { return this.marines.filter(m => !m.ko); }
     warte(ms) {
       const lauf = this.lauf;
@@ -177,6 +180,7 @@
       if (b.art === 'verlassen' && this.phase === 'lobby') this.marines = this.marines.filter(x => x !== m);
       else if (b.art === 'rolle' && this.phase === 'lobby' && ROLLEN[b.rolle] && !this.marines.some(x => x.rolle === b.rolle)) m.rolle = b.rolle;
       else if (b.art === 'bots' && this.phase === 'lobby') this.bots = !!b.an;
+      else if (b.art === 'captain' && this.phase === 'lobby' && this.captain() === m && this.marines.some(x => x.id === b.an && !x.bot)) this.captainId = b.an;
       else if (b.art === 'start' && this.phase === 'lobby') { this.starte(); return {}; }
       else if (b.art === 'stimme' && this.phase === 'mission' && this.wahl.karten.includes(b.karte)) this.wahl.stimmen[id] = b.karte;
       else if (b.art === 'mission' && this.phase === 'mission' && this.wahl.chef === id && this.wahl.karten.includes(b.karte)) this.wahl.fest = b.karte;
@@ -197,7 +201,7 @@
       if (m.rolle === 'schuetze') erlaubt.push('fernschuss');
       if (m.rolle === 'sanitaeter') erlaubt.push('heilen');
       if (m.rolle === 'panzer') erlaubt.push('schutz');
-      if (m.rolle === 'captain') erlaubt.push('befehl');
+      if (m.rolle === 'funker') erlaubt.push('befehl');
       return (Array.isArray(plan) ? plan : []).slice(0, m.aktionen).filter(a => a && erlaubt.includes(a.art))
         .map(a => ({ art: a.art, ziel: a.ziel ? String(a.ziel).slice(0, 12) : null }));
     }
@@ -226,10 +230,10 @@
       }
       this.phase = 'ende'; this.szene = ''; this.melde();
     }
-    // Drei Karten ziehen, der Trupp stimmt ab, der Captain entscheidet. Ohne menschlichen Captain wählt, wer zuerst da war.
+    // Drei Karten ziehen, der Trupp stimmt ab, der Captain entscheidet.
     async waehleMission() {
       if (this.stapel.length < WERTE.karten) { const neu = Object.keys(MISSIONEN).filter(x => !this.stapel.includes(x)); for (let i = neu.length - 1; i > 0; i--) { const j = Math.floor(this.zufall() * (i + 1)); [neu[i], neu[j]] = [neu[j], neu[i]]; } this.stapel.push(...neu); }
-      const karten = this.stapel.splice(0, WERTE.karten), chef = this.marines.find(m => m.rolle === 'captain' && !m.bot) || this.marines.find(m => !m.bot);
+      const karten = this.stapel.splice(0, WERTE.karten), chef = this.captain();
       this.wahl = { karten, stimmen: {}, chef: chef.id, fest: null }; this.phase = 'mission'; this.szene = ''; this.sage('wahl');
       const lauf = this.lauf; this.marines.filter(m => m.bot).forEach((m, i) => setTimeout(() => { if (lauf === this.lauf && this.wahl) { this.wahl.stimmen[m.id] = this.eins(karten); this.melde(); } }, (2500 + i * 900) * this.tempo));
       await this.warteAuf(() => this.wahl.fest, WERTE.wahlMs);
@@ -491,7 +495,7 @@
           if (w.length) { plan.push({ art: 'bewegen', ziel: w[0] }); hier = w[0]; }
           else if (s && s.art === 'hebel' && !this.lebende().some(x => x !== m && s.orte.some(o => o !== hier && this.weg(x.raum, o).length <= 1))) break;   // erst ziehen, wenn der andere Hebel besetzt ist
           else if (this.tunIn(hier, m.id)) plan.push({ art: 'sammeln' });
-          else if (m.rolle === 'captain' && this.lebende().some(x => x !== m && x.raum === hier && !x.extra)) plan.push({ art: 'befehl', ziel: this.lebende().find(x => x !== m && x.raum === hier && !x.extra).id });
+          else if (m.rolle === 'funker' && this.lebende().some(x => x !== m && x.raum === hier && !x.extra)) plan.push({ art: 'befehl', ziel: this.lebende().find(x => x !== m && x.raum === hier && !x.extra).id });
           else if (m.rolle === 'panzer') plan.push({ art: 'schutz' });
         }
       }
@@ -500,7 +504,7 @@
 
     // ---------- Ansichten ----------
     gemeinsam() {
-      return { phase: this.phase, runde: this.runde, rest: this.frist ? Math.max(0, this.frist - Date.now()) : 0, szene: this.szene, ende: this.ende, bots: this.bots,
+      return { phase: this.phase, runde: this.runde, rest: this.frist ? Math.max(0, this.frist - Date.now()) : 0, szene: this.szene, ende: this.ende, bots: this.bots, captain: (this.captain() || {}).id || null,
         fass: this.fass, fassMax: this.fassMax, huelle: this.huelle, huelleMax: WERTE.huelle,
         marines: this.marines.map(m => ({ id: m.id, name: m.name, rolle: m.rolle, raum: m.raum, glas: m.glas, echt: m.echt, ko: m.ko, fertig: m.fertig, bot: !!m.bot, traegt: (this.dinge.find(d => d.traeger === m.id) || {}).art || null, aktionen: m.aktionen, extra: m.extra, schutz: m.schutz })),
         mission: this.mission && { id: this.missionId, name: this.mission.name, kurz: this.mission.kurz, sonder: this.mission.sonder, gefahr: this.mission.gefahr, sieg: this.mission.sieg, schritte: this.fortschritt() }, ziele: this.ende ? [] : this.ziele(),

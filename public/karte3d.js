@@ -49,7 +49,7 @@
     }
 
     // ---------- Marines ----------
-    const SPUR = { captain: '#3fc4a2', techniker: '#5fb0e8', schuetze: '#ff7a30', sanitaeter: '#f2efe4', panzer: '#b08cf0' };
+    const SPUR = { funker: '#3fc4a2', techniker: '#5fb0e8', schuetze: '#ff7a30', sanitaeter: '#f2efe4', panzer: '#b08cf0' };
     function ausruesten(f, rolle) {
       f.waffe = mesh(O['w_' + rolle], [stoffe[2], stoffe[2]], f.g, true); f.waffe.matrixAutoUpdate = false;
       f.tank = new T.Group(); f.tank.matrixAutoUpdate = false; f.g.add(f.tank); const z = (r, y, l, m) => { const x = mesh(new T.CylinderGeometry(r, r, l, 20), m, f.tank); x.position.set(0, y, -.262); return x; };

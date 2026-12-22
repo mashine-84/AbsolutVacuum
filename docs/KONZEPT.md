@@ -137,15 +137,21 @@ Schon beim Planen zeigt der Fernseher, wo es laut wird. So könnt ihr euch abspr
 
 ## Trupp, Alien und Schiff
 
-### Sechs Rollen
+### Der Captain
+
+Captain ist **keine eigene Klasse, sondern ein Amt**. Einer aus dem Trupp hat es zusätzlich zu seiner Klasse, zum Beispiel ein Techniker. Er wählt allein die Mission, sonst hat er keine Vorteile.
+
+Wer zuerst beitritt, ist Captain. In der Lobby kann er das Amt an jemand anderen abgeben. Handy und Fernseher zeigen, wer es hat, am Fernseher mit zwei Balken vor dem Namen.
+
+### Sechs Klassen
 
 Alle starten mit 10 Strichen. Der Unterschied liegt in der Spezialaktion.
 
-Jede Figur hat einen festen **Nachnamen**, eine ganz leicht verfremdete Spirituosenmarke. Die Änderung hat meist einen düsteren Beiklang: Morgue ist die Leichenhalle, Denials leugnet jeden Schaden. Beim Beitritt wählt man nur den **Rufnamen**: Aus Marcel wird Captain Marcel Morgue. Das ist der einzige Alkoholwitz im Spiel, und niemand an Bord verliert ein Wort darüber.
+Jede Figur hat einen festen **Nachnamen**, eine ganz leicht verfremdete Spirituosenmarke. Die Änderung hat meist einen düsteren Beiklang: Morgue ist die Leichenhalle, Denials leugnet jeden Schaden. Beim Beitritt wählt man nur den **Rufnamen**: Aus Marcel wird Marcel Denials, und als Captain heißt er Captain Marcel Denials. Das ist der einzige Alkoholwitz im Spiel, und niemand an Bord verliert ein Wort darüber.
 
-| Rolle | Nachname | Aufgabe | Spezialaktion |
+| Klasse | Nachname | Aufgabe | Spezialaktion |
 | --- | --- | --- | --- |
-| Captain | Morgue | Anführer | Wählt die Mission. Schenkt jemandem im selben Raum eine dritte Aktion in der nächsten Runde |
+| Funker | Morgue | Unterstützung | Schenkt jemandem im selben Raum eine dritte Aktion in der nächsten Runde |
 | Sanitäter | Hendrips | Heiler | Trinkt 1 Strich, jemand im selben Raum füllt 2 auf, ohne das Fass zu belasten |
 | Panzer | Smirnuff | Tank | Fängt den nächsten Treffer für jemanden im selben Raum ab oder zieht das Alien aus dem Nachbarraum auf sich |
 | Schütze | Scream | Schaden | Schießt in den Nachbarraum, darf zweimal überladen |
@@ -156,9 +162,9 @@ Jede Figur hat einen festen **Nachnamen**, eine ganz leicht verfremdete Spirituo
 
 Nach Deck 1 und nach Deck 2 wählt jeder in der Kantine eine neue Fähigkeit. Nach Deck 1 stehen A und B zur Wahl, nach Deck 2 die übrig gebliebene und C. Der Haken: Auf jedem neuen Deck ist auch das Alien gewachsen.
 
-| Rolle | A | B | C |
+| Klasse | A | B | C |
 | --- | --- | --- | --- |
-| Captain | **Funkbefehl:** Die Zusatzaktion reicht in den Nachbarraum | **Funkstille:** Einmal pro Deck macht ein Raum eine Runde lang keinen Lärm | **Letzter Befehl:** Die Zusatzaktion geht auch, wenn er K.o. ist |
+| Funker | **Funkbefehl:** Die Zusatzaktion reicht in den Nachbarraum | **Funkstille:** Einmal pro Deck macht ein Raum eine Runde lang keinen Lärm | **Letzter Befehl:** Die Zusatzaktion geht auch, wenn er K.o. ist |
 | Sanitäter | **Langer Schlauch:** Heilt auch in den Nachbarraum | **Notfallset:** Eine Rettung kostet das Fass 2 statt 3 Striche | **Verteilen:** Die 2 Striche gehen auf Wunsch an zwei Personen |
 | Panzer | **Dicke Platte:** Der erste Treffer auf jedem Deck macht keinen Schaden | **Standfest:** Abgefangene Treffer machen 1 Schaden weniger | **Rammen:** Schiebt das Alien in einen Nachbarraum |
 | Schütze | **Schalldämpfer:** Angriffe machen 1 Lärm weniger | **Zielfernrohr:** Trifft schon ab 3 | **Nachsetzen:** Der zweite Treffer in derselben Runde macht 1 Schaden mehr |
@@ -226,7 +232,7 @@ Jedes Deck wird aus 9 bis 12 Räumen zufällig zusammengesetzt. Aufgedeckt wird 
 
 ## Missionen
 
-Jedes Deck hat einen eigenen Auftrag. Vor jedem Deck zieht das Spiel **drei Karten aus dem Missionsdeck**, und **der Captain wählt eine**. Die anderen stimmen am Handy ab, das ist aber nur ein Rat: Er entscheidet allein und kann nicht überstimmt werden. Spielt niemand den Captain, wählt, wer zuerst beigetreten ist.
+Jedes Deck hat einen eigenen Auftrag. Vor jedem Deck zieht das Spiel **drei Karten aus dem Missionsdeck**, und **der Captain wählt eine**. Die anderen stimmen am Handy ab, das ist aber nur ein Rat: Er entscheidet allein und kann nicht überstimmt werden.
 
 Nicht gewählte Karten kommen unter den Stapel. Eine gespielte Mission kommt erst wieder, wenn das Deck durch ist. So verläuft kein Abend wie der andere.
 

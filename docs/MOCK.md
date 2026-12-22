@@ -15,7 +15,7 @@ Ohne Handys: `http://localhost:3200/demo` zeigt Fernseher und ein Handy auf eine
 ## Was drin ist
 - 1 bis 5 Spieler, Bots füllen auf Wunsch auf drei Marines auf
 - Ein festes Deck mit 11 Räumen und **6 Missionen**: drei Karten werden gezogen, der Captain wählt, die anderen stimmen ab
-- Captain, Techniker, Schütze, Sanitäter, Panzer
+- Techniker, Schütze, Sanitäter, Panzer, Funker. Captain ist ein Amt: Es liegt beim Ersten und lässt sich in der Lobby abgeben
 - Glas am Handy, Leck, Nachschenken, Fass, Hülle, K.o. und Rettung
 - Lärm, das Alien, Prost-Angriff, Überladen, die geheime Warnung am Handy
 - Drei Defekte: Hüllenriss, Rohrbruch, Stromausfall

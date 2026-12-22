@@ -14,14 +14,18 @@ function partie(n) {
       s.marines.forEach(m => { soll(m.glas >= 0 && m.glas <= WERTE.striche, 'Glas außerhalb 0 bis 10'); soll(m.nach <= WERTE.nachMax, 'zu viel nachgeschenkt: ' + m.nach); });
       if (tv.alien) soll(s.lebende().some(m => m.raum === tv.alien), 'Alien am Fernseher, obwohl niemand im Raum ist');
       soll(!('warnung' in tv) && !JSON.stringify(tv).includes('gewarnt'), 'Warnung am Fernseher');
-      if (s.phase === 'mission' && !s.wahl.fest) setImmediate(() => { if (!s.wahl) return; soll(s.wahl.karten.length === 3, 'keine drei Karten'); ids.filter(i => i !== s.wahl.chef).forEach(i => { s.befehl(i, { art: 'mission', karte: soll1 }); soll(!s.wahl || !s.wahl.fest || s.wahl.chef, 'falscher Chef'); }); s.befehl(s.wahl.chef, { art: 'mission', karte: soll1 }); });
+      if (s.phase === 'mission' && !s.wahl.fest) setImmediate(() => { if (!s.wahl) return; soll(s.wahl.karten.length === 3, 'keine drei Karten'); soll(s.wahl.chef === ids[n % ids.length], 'nicht der Captain wählt'); ids.filter(i => i !== s.wahl.chef).forEach(i => { s.befehl(i, { art: 'mission', karte: soll1 }); soll(!s.wahl || !s.wahl.fest || s.wahl.chef, 'falscher Chef'); }); s.befehl(s.wahl.chef, { art: 'mission', karte: soll1 }); });
       if (s.missionId === 'letzter' && s.mission && !s.stufe && !s.ende) { const d = s.dinge[0]; if (d && d.raum && !s.entdeckt.has(d.raum)) soll(!tv.dinge.length, 'Fernseher verrät den Überlebenden'); }
       if (s.phase === 'planen' && runde !== s.runde) { runde = s.runde; setImmediate(() => ids.forEach(id => { const m = s.marines.find(x => x.id === id); if (!m.ko) s.befehl(id, { art: 'plan', plan: s.botPlan(m), fertig: true }); })); }
       if (s.wurf && ids.includes(s.wurf.id)) setImmediate(() => { if (!s.wurf) return; if (!s.wurf.wert) s.befehl(s.wurf.id, { art: 'wuerfeln' }); else if (s.wurf.frage && !s.wurf.antwort) s.befehl(s.wurf.id, { art: n % 2 ? 'ueberladen' : 'lassen' }); });
       if (s.phase === 'leck') setImmediate(() => ids.forEach(id => { const m = s.marines.find(x => x.id === id); if (m && m.echt !== m.glas) s.befehl(id, { art: 'dicht' }); }));
       if (s.phase === 'ende') { s.melde = () => {}; fertig({ mission: soll1, ende: s.ende, runden: s.runde, verloren: s.marines.map(m => 10 + m.nach - m.glas), huelle: s.huelle }); }
     };
-    for (let i = 0; i <= Math.floor(n / M.length) % 5; i++) ids.push(s.befehl(null, { art: 'beitreten', name: 'T' + i, rolle: ['techniker', 'captain', 'schuetze', 'sanitaeter', 'panzer'][i] }).id);
+    for (let i = 0; i <= Math.floor(n / M.length) % 5; i++) ids.push(s.befehl(null, { art: 'beitreten', name: 'T' + i, rolle: ['techniker', 'funker', 'schuetze', 'sanitaeter', 'panzer'][i] }).id);
+    // Das Amt wandert: nur der Captain darf es abgeben, und es hängt an keiner Klasse
+    soll(s.captain().id === ids[0], 'Der Erste ist nicht Captain');
+    const amt = ids[n % ids.length]; if (ids[1]) { s.befehl(ids[1], { art: 'captain', an: ids[1] }); soll(s.captain().id === ids[0], 'Amt ohne Erlaubnis genommen'); }
+    s.befehl(ids[0], { art: 'captain', an: amt }); soll(s.captain().id === amt, 'Amt nicht abgegeben');
     s.befehl(ids[0], { art: 'start' });
   });
 }
