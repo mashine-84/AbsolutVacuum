@@ -65,6 +65,23 @@ button,input{font:inherit;color:inherit}
 .tv .lobby .rechts small{font:600 21px var(--text)}
 .tv .tonknopf{position:absolute;right:16px;bottom:16px;border:0;background:var(--platte);color:var(--schaum);padding:12px 20px;font-size:22px;font-weight:600;cursor:pointer;z-index:5}
 
+/* 3D-Karte: Das Bild füllt die Bühne, die Anzeigen liegen darüber */
+.tv .raumbild,.tv .schilder{position:absolute;left:0;top:0;width:1280px;height:720px}
+.tv .schilder{overflow:hidden;pointer-events:none}
+.tv .schild{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600}
+.tv .ort{font-size:21px;line-height:1.1;text-shadow:0 0 5px var(--tief),0 0 5px var(--tief),0 0 2px var(--tief)}
+.tv .ort b{font-weight:600}.tv .ort b.zu{color:var(--matt)}
+.tv .ort i{font-style:normal;text-shadow:none;margin-left:8px;padding:1px 8px 2px;font-size:19px;font-weight:700}
+.tv .ort .d{background:var(--rot);color:#fff}.tv .ort .l{background:var(--schaum);color:var(--tief)}
+.tv .wer3{font-size:20px;text-shadow:0 0 5px var(--tief),0 0 5px var(--tief),0 0 2px var(--tief)}
+.tv.tief .spielfeld::after{content:'';position:absolute;left:0;right:0;bottom:0;height:230px;background:linear-gradient(transparent,var(--tief) 62%);pointer-events:none}
+.tv.tief .spielfeld::before{content:'';position:absolute;right:0;top:0;width:330px;height:100%;background:linear-gradient(90deg,transparent,rgba(4,20,15,.9) 38%);pointer-events:none;z-index:1}
+.tv.tief :is(.kopf,.vorrat,.szene,.bord,.trupp,.uhr){z-index:2}
+.tv.tief .szene{text-shadow:0 0 8px var(--tief),0 0 8px var(--tief)}
+.tv.tief .gross{z-index:3}.tv.tief .lobby,.tv.tief .rotlicht{z-index:4}
+.tv.tief .gross.offen{background:linear-gradient(90deg,rgba(4,20,15,.94) 22%,rgba(4,20,15,.55) 38%,transparent 56%);align-items:flex-start;text-align:left;padding-left:56px}
+.tv.tief .gross.offen h1{font-size:72px}.tv.tief .gross.offen p{max-width:360px;font-size:25px}.tv.tief .gross.offen .zahl{font-size:190px}.tv.tief .gross.offen .rollt{width:170px;height:170px}
+
 /* ===== Handy: Der ganze Bildschirm ist das Glas. Rechts bleibt ein Streifen frei, damit man den Stand immer sieht. ===== */
 .handy{position:relative;width:100%;height:100%;overflow:hidden;background:var(--grund);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .handy .bier{position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(var(--bier),var(--biertief));transform-origin:50% 100%;transition:transform 1.8s cubic-bezier(.4,0,.3,1)}

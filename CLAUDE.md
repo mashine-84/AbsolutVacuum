@@ -20,7 +20,8 @@ Kooperativer Dungeon-Crawler fürs Wohnzimmer, 2–6 Spieler: Fernseher = Karte,
 ## Technik (geplant)
 - Node.js ohne Abhängigkeiten, SSE zu Fernseher und Handys, wie in [QuizAbend](https://github.com/mashine-84/QuizAbend). Bewährte Teile von dort übernehmen statt neu schreiben: Beitritt per QR, Wiederverbinden, `ablage.js`, `fehlerlog.js`, `hue.js`.
 - Der Server ist die Wahrheit für den Spielstand. Geheimes (Scanner, Türcodes) geht nur an das jeweilige Handy, nie an alle.
-- **Eigener Port:** QuizAbend nutzt 3000.
-- **Ziel ist der Raspberry Pi 3B im Kiosk-Modus mit 720p:** nur `transform` und `opacity` animieren, feste helle Flächen vermeiden (OLED), ein einziger AudioContext.
+- **Eigener Port 3200:** QuizAbend nutzt 3000, Party 3100.
+- **Fernsehbild in 3D wie in [Party](https://github.com/mashine-84/Party):** gleiche Perspektive (schräg von vorn oben, folgt den Figuren) und Modelle aus Blender per Skript (`werkstatt/LIESMICH.md`). Farben, Schrift und Thema bleiben eigen. Braucht Laptop oder Mini-PC.
+- **Raspberry Pi 3B mit 720p** nur mit der gezeichneten Karte (`/tv?flach=1`), sie muss weiter funktionieren: nur `transform` und `opacity` animieren, feste helle Flächen vermeiden (OLED), ein einziger AudioContext.
 - **iPhones können im Browser nicht vibrieren:** Jede Rückmeldung braucht auch Bild oder Ton.
 - Laufzeitdateien und Zugangsdaten (`hue.json` usw.) nie committen. Das Repo ist öffentlich.

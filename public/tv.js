@@ -95,10 +95,11 @@
     };
   }
 
-  function bauen(wurzel, { adresse = '' } = {}) {
+  function bauen(wurzel, { adresse = '', flach = false } = {}) {
     wurzel.classList.add('tv');
     wurzel.innerHTML = `<div class="buehne">
       <div class="spielfeld">
+        <canvas class="raumbild" hidden></canvas><div class="schilder" hidden></div>
         <svg class="karte" width="960" height="456" viewBox="0 0 960 456" font-family="Barlow Condensed">
           <g class="gaenge">${KANTEN.map(([a, b]) => { const p = R(a), q = R(b), quer = p.y === q.y;
             const x = quer ? Math.min(X(p), X(q)) + B - 4 : X(p) + B / 2 - 22, y = quer ? Y(p) + H / 2 - 18 : Math.min(Y(p), Y(q)) + H - 4;
@@ -137,6 +138,12 @@
     const tonAn = () => { ton.an(); setTimeout(() => { if (ton.laeuft()) { $('.tonknopf').hidden = true; ton.naehe(alt ? alt.naehe : 9); } }, 120); };
     $('.tonknopf').onclick = tonAn; addEventListener('keydown', tonAn, { once: true }); ton.an(); tonAn();   // im Kiosk-Modus ohne Klick
 
+    // 3D-Karte, wenn der Browser es kann. Sonst (oder mit /tv?flach=1) bleibt die gezeichnete Karte von oben.
+    let karte3d = null;
+    if (!flach && root.Karte3D && root.Karte3D.geht()) {
+      karte3d = root.Karte3D.bauen($('.raumbild'), $('.schilder'), ok => { if (!ok) { karte3d = null; return; } $('.raumbild').hidden = $('.schilder').hidden = false; $('.karte').style.display = 'none'; wurzel.classList.add('tief'); });
+    }
+
     let alt = null, tippt = 0, uhrSchluessel = '', prostUhr = 0;
     function schreibe(text) {           // Der Bordcomputer tippt
       clearInterval(tippt); const b = $('.bord'); b._t = text;
@@ -147,7 +154,7 @@
     const platz = (i, n) => [[100, 78], [62, 78], [138, 78], [100, 78]].map((p, j) => n === 1 ? [100, 80] : n === 2 ? [[72, 80], [128, 80]][j % 2] : n === 3 ? [[52, 80], [100, 80], [148, 80]][j % 3] : [40 + j * 40, 80])[i];
 
     function zeige(a) {
-      const war = alt || {}; alt = a;
+      const war = alt || {}; alt = a; if (karte3d) karte3d.zeige(a);
       const lobby = a.phase === 'lobby'; $('.lobby').hidden = !lobby;
       if (lobby) {
         setzen($('.wer-da'), a.marines.map(m => `<div style="text-align:center;font-size:28px;font-weight:600"><svg width="92" height="78" viewBox="-34 -22 68 54">${marineSvg({ ...m, name: '' }).replace(/<g data-teil="(licht|kern)">.*?<\/g>/gs, '')}</svg><br>${esc(m.name)}<br><small style="font:400 18px Barlow;color:#93b8a8">${ROLLEN[m.rolle].name}</small></div>`).join(''));
@@ -192,7 +199,7 @@
       const u = a.phase + a.runde, uhr = $('.uhr');
       if (u !== uhrSchluessel) { uhrSchluessel = u; uhr.style.transition = 'none'; uhr.style.transform = a.rest ? 'none' : 'scaleX(0)'; if (a.rest && a.phase === 'planen') { uhr.getBoundingClientRect(); uhr.style.transition = `transform ${a.rest}ms linear`; uhr.style.transform = 'scaleX(0)'; } else uhr.style.transform = 'scaleX(0)'; }
       // Große Momente
-      const gross = $('.gross'); clearInterval(prostUhr);
+      const gross = $('.gross'); clearInterval(prostUhr); gross.classList.toggle('offen', a.phase === 'wurf' || a.phase === 'prost');
       let html = '';
       if (a.phase === 'wurf' && a.wurf) html = `<h1>${esc(a.marines.find(m => m.id === a.wurf.id).name)}</h1>${a.wurf.wert ? wuerfel(a.wurf.wert) : '<p>Würfle am Handy</p>'}<p>${a.wurf.frage ? 'Daneben. Überladen und neu würfeln?' : a.wurf.wert ? esc(a.szene.includes('greift') ? '' : a.szene) + '&nbsp;' : 'Ab 4 ist es ein Treffer'}</p>`;
       if (a.phase === 'leck') html = `<h1>An die Gläser</h1><div class="leckreihe">${a.marines.filter(m => m.echt !== m.glas).map(m => `<div>${glasSvg(m, 110, 190)}<br>${esc(m.name)}<small>${m.glas < m.echt ? 'trinkt' : 'schenkt nach'} bis ${m.glas}</small></div>`).join('') || '<p>Alles dicht</p>'}</div>`;

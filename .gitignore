@@ -11,3 +11,7 @@ fehler.json
 *.json.tmp
 *.json.bak
 *.json.kaputt
+
+# Blender
+werkstatt/*.blend*
+__pycache__/
