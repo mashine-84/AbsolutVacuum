@@ -1,0 +1,131 @@
+// Das Handy. Handy.bauen(element, sende) baut die Oberfläche, zeige(ansicht) zeichnet den Stand.
+// sende({ art, … }) schickt einen Befehl und liefert ein Versprechen mit { id } oder { fehler }.
+(function (root) {
+  'use strict';
+  const { RAEUME, NACHBARN, ROLLEN, DEFEKTE, raumName } = root.Spiel;
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const TATEN = { angreifen: 'Angreifen', reparieren: 'Reparieren', nachtanken: 'Nachtanken', sammeln: 'Sammeln', retten: 'Retten', prost: 'Prost-Angriff', schutz: 'Schutz', heilen: 'Versorgen', fernschuss: 'Fernschuss' };
+  const vibriere = m => { if (navigator.vibrate) navigator.vibrate(m); };   // iPhones können das nicht, darum immer auch Bild und Ton
+
+  function bauen(wurzel, sende) {
+    wurzel.classList.add('handy');
+    wurzel.innerHTML = `<div class="bier"></div><div class="schaumkrone"></div><div class="skala">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(v => `<i class="${v === 5 ? 'lang' : ''}" style="bottom:${v * 9.5}%"></i>`).join('')}<b class="marke"></b></div><div class="flaeche"></div><div class="rotlicht"></div>`;
+    const $ = s => wurzel.querySelector(s), flaeche = $('.flaeche');
+    let a = null, plan = [], fertig = false, runde = -1, auswahl = null, form = { name: '', rolle: 'techniker', fehler: '' }, letztes = '', letztesGlas = null, prostUhr = 0, ac = null;
+
+    function zisch() {                  // Leck hörbar am eigenen Handy
+      try {
+        ac = ac || new (root.AudioContext || root.webkitAudioContext)(); ac.resume();
+        const n = ac.sampleRate, b = ac.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+        const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'highpass'; f.frequency.value = 2500; g.gain.value = .35; s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start();
+      } catch (_) { /* ohne Ton geht es auch */ }
+    }
+    function stand(v) {                 // v Striche: 9,5 % der Höhe je Strich, oben bleibt Platz
+      const h = v * 9.5 / 100; $('.bier').style.transform = `scaleY(${h})`; $('.schaumkrone').style.transform = `translateY(${wurzel.clientHeight * (1 - h) - 8}px)`; $('.schaumkrone').style.opacity = v ? 1 : 0;
+    }
+    const ichZeile = (m, text) => `<div class="tafel ich"><div class="stand">${m.glas}</div><div><strong>${esc(m.name)}, ${ROLLEN[m.rolle].name}</strong><span>${text}</span></div></div>`;
+    const planRaum = bis => { let r = a.ich.raum; plan.slice(0, bis).forEach(p => { if (p.art === 'bewegen') r = p.ziel; }); return r; };
+    const planText = p => p.art === 'bewegen' ? 'Nach ' + raumName(p.ziel) : p.art === 'fernschuss' ? 'Schuss: ' + raumName(p.ziel) : p.art === 'heilen' ? 'Versorgt ' + esc(a.marines.find(m => m.id === p.ziel).name) : TATEN[p.art];
+    const schicke = () => sende({ art: 'plan', plan, fertig });
+
+    function planen() {
+      const m = a.ich, hier = planRaum(plan.length), voll = plan.length >= 2, d = a.defekte[hier];
+      const mit = a.marines.filter(x => x.id !== m.id && x.raum === hier);
+      if (auswahl === 'heilen' || auswahl === 'fernschuss') {
+        const liste = auswahl === 'heilen' ? mit.filter(x => !x.ko).map(x => [x.id, `${esc(x.name)}, Stand ${x.glas}`]) : NACHBARN[hier].map(r => [r, raumName(r)]);
+        return `<div class="inhalt"><div class="luft"></div><div class="tafel"><h2>${auswahl === 'heilen' ? 'Wen versorgst du?' : 'Wohin schießt du?'}</h2></div>${liste.map(([id, t]) => `<button class="haupt" data-ziel="${esc(id)}">${t}</button>`).join('') || '<div class="tafel hinweis">Hier ist gerade niemand.</div>'}<button class="neben" data-tu="zurueck">Zurück</button></div>`;
+      }
+      const taten = [['angreifen', 'Lärm 2'], ['prost', 'Lärm 4, 1 Strich'], ['reparieren', d ? DEFEKTE[d] : 'Nichts kaputt', !d], ['nachtanken', `Fass ${a.fass}`, !a.fass || m.nach >= 10],
+        ['sammeln', a.kernRaum === hier ? 'Der Kern' : hier === 'lager' && !a.lagerLeer ? 'Kisten' : 'Nichts da', !(a.kernRaum === hier || (hier === 'lager' && !a.lagerLeer))],
+        a.marines.some(x => x.ko && x.raum === hier) ? ['retten', 'Fass 3', a.fass < 3] : { schuetze: ['fernschuss', 'Nachbarraum'], sanitaeter: ['heilen', 'Kostet 1 Strich', m.glas < 2 || !mit.length], panzer: ['schutz', 'Lockt es an'], techniker: ['retten', 'Niemand k.o.', true] }[m.rolle]];
+      return `<div class="inhalt">${ichZeile(m, raumName(m.raum) + (m.kern ? ', trägt den Kern' : ''))}
+        ${a.warnung ? '<div class="tafel hinweis rot">Bewegung hinter dir. Nur dein Scanner zeigt das.</div>' : a.alienHier ? '<div class="tafel hinweis rot">Es ist hier drin.</div>' : ''}
+        <div class="luft"></div>
+        <div class="tafel netz">${[0, 1, 2].map(y => [0, 1, 2, 3].map(x => { const r = RAEUME.find(q => q.x === x && q.y === y); if (!r) return '<i></i>';
+          const nah = !fertig && !voll && NACHBARN[hier].includes(r.id), bek = a.entdeckt.includes(r.id) || NACHBARN[m.raum].includes(r.id) || r.id === 'aufzug' || r.id === 'kern';
+          return `<button lang="de" class="${r.id === hier ? 'hier' : nah ? 'nah' : ''}" ${nah ? `data-geh="${r.id}"` : 'tabindex="-1"'}>${bek ? r.name : '?'}${a.defekte[r.id] ? `<small class="d">${DEFEKTE[a.defekte[r.id]]}</small>` : a.kernRaum === r.id ? '<small>Kern</small>' : ''}</button>`; }).join('')).join('')}</div>
+        <div class="plaetze">${[0, 1].map(i => `<button ${plan[i] ? `data-loesche="${i}"` : 'class="leer"'}>${plan[i] ? planText(plan[i]) : i ? 'Zweite Aktion' : 'Erste Aktion'}</button>`).join('')}</div>
+        <div class="taten">${taten.map(([t, k, aus]) => `<button data-tat="${t}" ${aus || voll || fertig ? 'disabled' : ''}>${TATEN[t]}<small>${k}</small></button>`).join('')}</div>
+        <button class="haupt" data-tu="fertig">${fertig ? 'Doch ändern' : plan.length < 2 ? 'Fertig, Rest auslassen' : 'Fertig'}</button></div>`;
+    }
+
+    function html() {
+      const m = a.ich;
+      if (!m) {
+        const weg = a.marines.map(x => x.rolle); if (weg.includes(form.rolle)) form.rolle = Object.keys(ROLLEN).find(r => !weg.includes(r)) || '';
+        return `<div class="inhalt" style="right:12px;overflow-y:auto"><div class="luft"></div><div class="tafel"><h1>Absolut Vacuum</h1></div>
+          <div class="tafel"><label for="hname" class="hinweis">Dein Name</label><input type="text" id="hname" maxlength="12" autocomplete="off" value="${esc(form.name)}"></div>
+          <div class="tafel rollen">${Object.entries(ROLLEN).map(([id, r]) => `<button data-rolle="${id}" class="${form.rolle === id ? 'an' : ''}" ${weg.includes(id) ? 'disabled' : ''}>${r.name}<small>${r.kurz}</small></button>`).join('')}</div>
+          ${form.fehler ? `<div class="tafel hinweis rot">${esc(form.fehler)}</div>` : ''}<button class="haupt" data-tu="beitreten">Beitreten</button></div>`;
+      }
+      if (a.phase === 'lobby') return `<div class="inhalt">${ichZeile(m, ROLLEN[m.rolle].kurz)}<div class="luft"></div>
+        <div class="tafel"><h2>Glas voll?</h2><p class="hinweis" style="margin-top:8px">Zehn Striche ans Glas, bis oben einschenken. Es geht mit jedem Getränk, auch mit Wasser.</p></div>
+        <div class="tafel liste">${a.marines.map(x => `${esc(x.name)}, ${ROLLEN[x.rolle].name}`).join('<br>')}</div>
+        <label class="tafel haken"><input type="checkbox" data-bots ${a.bots ? 'checked' : ''}>Auf drei Marines mit Bots auffüllen</label>
+        <button class="haupt" data-tu="start">Losgehen</button><button class="neben" data-tu="verlassen">Zurück zur Auswahl</button></div>`;
+      if (a.phase === 'ende') return `<div class="inhalt"><div class="luft"></div><div class="tafel"><h1>${{ sieg: 'Deck geschafft', huelle: 'Die Hülle ist weg', alleKo: 'Niemand ist mehr wach' }[a.ende]}</h1><p class="hinweis" style="margin-top:10px">Dein Glas steht bei ${m.glas}. Nachgeschenkt: ${m.nach}.</p></div><button class="haupt" data-tu="nochmal">Neue Partie</button></div>`;
+      if (a.phase === 'leck' && m.echt !== m.glas) {
+        const leck = m.glas < m.echt;
+        return `<div class="inhalt"><div class="tafel"><h1>${!leck ? 'Nachschenken' : m.glas ? 'Leck' : 'Austrinken'}</h1><p class="hinweis" style="margin-top:8px;font-size:18px">${leck ? 'Trink bis Strich' : 'Schenk nach bis Strich'}</p><div class="riesig" style="margin-top:14px">${m.glas}</div></div><div class="luft"></div>
+          <button class="haupt" data-tu="dicht" style="min-height:84px;font-size:32px">${leck ? 'Dicht' : 'Voll genug'}</button></div>`;
+      }
+      if (a.phase === 'wurf' && a.wurf && a.wurf.id === m.id) {
+        if (a.wurf.frage) return `<div class="inhalt"><div class="tafel"><h1>Daneben</h1><p class="hinweis" style="margin-top:10px;font-size:17px">Du kannst überladen: einen Strich opfern und neu würfeln.</p></div><div class="luft"></div><button class="haupt" data-tu="ueberladen" style="min-height:84px;font-size:27px">Überladen, 1 Strich</button><button class="neben" data-tu="lassen">Lieber nicht</button></div>`;
+        return a.wurf.wert ? `<div class="voll"><div class="tafel"><div class="riesig">${a.wurf.wert}</div></div></div>` : '<button class="voll" data-tu="wuerfeln"><div class="tafel"><h1>Wischen zum Würfeln</h1><p class="hinweis" style="margin-top:10px">Antippen geht auch. Ab 4 triffst du.</p></div></button>';
+      }
+      if (a.phase === 'prost' && a.prost && a.prost.ids.includes(m.id) && !a.prost.ergebnis) return a.prost.da.includes(m.id)
+        ? '<div class="voll"><div class="tafel"><h1>Getippt</h1></div></div>' : '<button class="voll" data-tu="prost"><div class="tafel"><h1>Stoßt an</h1><div class="riesig prostzahl"></div><p class="hinweis" style="margin-top:12px">Bei „Jetzt“ tippen</p></div></button>';
+      if (m.ko) return `<div class="inhalt"><div class="luft"></div><div class="tafel"><h1>Anzug aus</h1><p class="hinweis" style="margin-top:10px">Du liegst hier: ${raumName(m.raum)}. Jemand muss zu dir kommen und dich retten, das kostet 3 aus dem Fass. Im Fass sind ${a.fass}.</p></div></div>`;
+      if (a.phase === 'planen') return planen();
+      const text = { ansage: 'Holt den Kern aus der Kernkammer und bringt ihn zum Aufzug.', gegner: 'Leise jetzt.', leck: 'Dein Glas stimmt. Die anderen trinken noch.' }[a.phase] || a.szene || 'Schau auf den Fernseher.';
+      return `<div class="inhalt">${ichZeile(m, raumName(m.raum))}<div class="luft"></div><div class="tafel"><h2>${esc(text)}</h2></div></div>`;
+    }
+
+    function male() {
+      const h = html(); if (h === letztes) return; letztes = h;
+      const f = document.activeElement && document.activeElement.id === 'hname' && document.activeElement.selectionStart;
+      flaeche.innerHTML = h;
+      if (typeof f === 'number') { const e = $('#hname'); if (e) { e.focus(); e.setSelectionRange(f, f); } }
+    }
+    function zeige(neu) {
+      const war = a; a = neu;
+      if (a.phase === 'planen' && a.runde !== runde) { runde = a.runde; plan = []; fertig = false; auswahl = null; vibriere(40); }
+      if (a.phase === 'lobby') runde = -1;
+      const m = a.ich;
+      if (m) {
+        if (letztesGlas !== null && m.glas < letztesGlas && a.phase !== 'lobby') { vibriere([200, 80, 300]); zisch(); const r = $('.rotlicht'); r.classList.remove('an'); r.getBoundingClientRect(); r.classList.add('an'); }
+        letztesGlas = m.glas; if (a.warnung && !(war && war.warnung)) vibriere([30, 90, 30]);
+      } else letztesGlas = null;
+      stand(m ? m.glas : 3); $('.marke').textContent = m && a.phase !== 'lobby' ? m.glas : ''; $('.marke').style.bottom = (m ? m.glas * 9.5 : 0) + '%';
+      male(); clearInterval(prostUhr);
+      if (a.phase === 'prost' && $('.prostzahl')) { const los = Date.now() + a.prost.los, z = () => { const e = $('.prostzahl'); if (e) e.textContent = los > Date.now() ? Math.ceil((los - Date.now()) / 1000) : 'Jetzt'; }; z(); prostUhr = setInterval(z, 60); if (!(war && war.phase === 'prost')) vibriere(60); }
+    }
+
+    flaeche.addEventListener('input', e => { if (e.target.id === 'hname') form.name = e.target.value; });
+    flaeche.addEventListener('change', e => { if ('bots' in e.target.dataset) sende({ art: 'bots', an: e.target.checked }); });
+    flaeche.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'hname') tu('beitreten'); });
+    let wischY = null;
+    flaeche.addEventListener('pointerdown', e => { wischY = [e.clientX, e.clientY]; if (e.target.closest('[data-tu=prost]')) tu('prost'); });
+    flaeche.addEventListener('pointerup', e => { if (wischY && a && a.phase === 'wurf' && Math.hypot(e.clientX - wischY[0], e.clientY - wischY[1]) > 40) tu('wuerfeln'); });
+    async function tu(was) {
+      if (was === 'beitreten') { const r = await sende({ art: 'beitreten', name: form.name, rolle: form.rolle }); form.fehler = r && r.fehler || ''; male(); return; }
+      if (was === 'fertig') { fertig = !fertig; schicke(); male(); return; }
+      if (was === 'zurueck') { auswahl = null; male(); return; }
+      if (was === 'verlassen') letztesGlas = null;
+      sende({ art: was });
+    }
+    flaeche.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; vibriere(12);
+      if (d.rolle) { form.rolle = d.rolle; male(); }
+      else if (d.geh) { plan.push({ art: 'bewegen', ziel: d.geh }); schicke(); male(); }
+      else if (d.loesche) { fertig = false; plan = plan.slice(0, +d.loesche); schicke(); male(); }
+      else if (d.ziel) { plan.push({ art: auswahl, ziel: d.ziel }); auswahl = null; schicke(); male(); }
+      else if (d.tat === 'heilen' || d.tat === 'fernschuss') { auswahl = d.tat; male(); }
+      else if (d.tat) { plan.push({ art: d.tat }); schicke(); male(); }
+      else if (d.tu && d.tu !== 'prost') tu(d.tu);
+    });
+    new ResizeObserver(() => { if (a) stand(a.ich ? a.ich.glas : 3); }).observe(wurzel);
+    return { zeige };
+  }
+  root.Handy = { bauen };
+})(self);

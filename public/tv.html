@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Absolut Vacuum, Fernseher</title><link rel="icon" href="data:,"><link rel="stylesheet" href="stil.css"></head>
+<body><div id="tv"></div>
+<script src="spiel.js"></script><script src="qr.js"></script><script src="tv.js"></script>
+<script>
+fetch('api/adresse').then(r => r.json()).then(({ adresse }) => {
+  const tv = TV.bauen(document.getElementById('tv'), { adresse });
+  new EventSource('events?rolle=tv').onmessage = e => tv.zeige(JSON.parse(e.data));
+});
+</script></body></html>
