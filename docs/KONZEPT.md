@@ -1,6 +1,6 @@
 # Absolut Vacuum: Koop-Dungeon-Crawler fürs Wohnzimmer
 
-Stand: 22. Dezember 2026
+Stand: 23. Dezember 2026
 
 **Absolut Vacuum.** 2 bis 6 Space Marines gegen ein Alien und ein Raumschiff, das auseinanderfällt. Der Fernseher zeigt die Karte, das Handy ist die Steuerung, und das echte Glas vor dir ist deine Lebensleiste.
 
@@ -139,7 +139,7 @@ Schon beim Planen zeigt der Fernseher, wo es laut wird. So könnt ihr euch abspr
 
 ### Der Captain
 
-Captain ist **keine eigene Klasse, sondern ein Amt**. Einer aus dem Trupp hat es zusätzlich zu seiner Klasse, zum Beispiel ein Techniker. Er wählt allein die Mission, sonst hat er keine Vorteile.
+Captain ist **keine eigene Klasse, sondern ein Amt**. Einer aus dem Trupp hat es zusätzlich zu seiner Klasse, zum Beispiel ein Techniker. Er wählt allein die Mission und entscheidet über den Ausbau des Schiffs. Im Einsatz hat er keine Vorteile.
 
 Wer zuerst beitritt, ist Captain. In der Lobby kann er das Amt an jemand anderen abgeben. Handy und Fernseher zeigen, wer es hat, am Fernseher mit zwei Balken vor dem Namen.
 
@@ -173,7 +173,7 @@ Nach Deck 1 und nach Deck 2 wählt jeder in der Kantine eine neue Fähigkeit. Na
 
 ### Ausrüstung
 
-Jeder hat **2 Plätze: eine Waffe und ein Gerät**. An Bord geht jeder mit der Dienstwaffe seiner Klasse, sie trifft ab 4 und macht 2 Lärm. Alles andere **liegt auf dem Schiff verteilt**, höchstens ein Gegenstand pro Raum, insgesamt zwei mehr, als ihr Marines seid. Es kommt nur vor, was jemand aus dem Trupp ohne Malus tragen kann.
+Jeder hat **2 Plätze: eine Waffe und ein Gerät**. An Bord geht jeder mit der Dienstwaffe seiner Klasse, sie trifft ab 4 und macht 2 Lärm, und mit dem [Startloot](#startloot) aus der eigenen Waffenkammer. Alles andere **liegt auf dem Schiff verteilt**, höchstens ein Gegenstand pro Raum, insgesamt zwei mehr, als ihr Marines seid. Es kommt nur vor, was jemand aus dem Trupp ohne Malus tragen kann.
 
 - **Finden:** Was in einem Raum liegt, sieht man, sobald er entdeckt ist, am Handy auch nebenan. „Sammeln“ nimmt es mit. Ist der Platz belegt, bleibt das Alte dafür liegen.
 - **Weitergeben und ablegen** geht beim Planen im selben Raum und kostet keine Aktion.
@@ -248,9 +248,48 @@ Den Umriss sehen alle von Anfang an. Namen und Türen zeigt der Fernseher erst, 
 - **Brutkammer:** Verbrennt ihr die Eier, startet das Alien auf dem nächsten Deck 2 Runden später
 - **Alte Bordbar:** Ein Tausch mit Risiko, z. B. 2 Striche gegen eine starke Waffe
 
+## Die Basis: das Bergungsschiff „Nachsicht“
+
+Der Trupp kommt mit einem eigenen, alten Bergungsschiff, der **Nachsicht**. Es ist die Lobby: Wer beitritt, steht im Mannschaftsraum. Und es ist der Fortschritt über mehrere Abende, denn ihr baut es aus.
+
+**Ablauf vor jeder Mission:** Lobby, Auftrag wählen, in der Waffenkammer ausrüsten, andocken.
+
+### Bergegut
+
+| Ergebnis | Bergegut |
+| --- | --- |
+| Auftrag mit Gefahr 1, 2, 3 erfüllt | 2, 3, 4 |
+| Auftrag verloren | 1 |
+
+- **Der Fortschritt gehört dem Trupp**, nicht einzelnen Spielern. Wer zum ersten Mal mitspielt, ist genauso stark wie alle anderen.
+- **Trinken bringt nie Bergegut.** Es gibt es nur für Missionen.
+- Ausbauten gehen nie verloren. Ausgeben darf das Bergegut der Captain, in der Lobby am Handy. Nur er kann auch eine neue Kampagne beginnen.
+
+### Startloot
+
+Vor der Mission sucht sich jeder ein Gerät und, sobald es sie gibt, eine Waffe aus der Waffenkammer aus. Von jedem Stück reicht der Vorrat für den halben Trupp, ihr müsst euch also absprechen. Es gelten dieselben Klassenregeln wie bei [Ausrüstung](#ausrüstung). Der Vorrat ist bei jeder Mission wieder voll.
+
+### Ausbau
+
+| Raum | Stufe | Kosten | Wirkung |
+| --- | --- | --- | --- |
+| Waffenkammer | Anfang |  | Lärmgranate, Ersatztank |
+|  | 1 | 6 | Dazu Schweißgerät und Bewegungsmelder, 1 Regalplatz |
+|  | 2 | 9 | Dazu Bolzenpistole und Schrotflinte, 2 Regalplätze |
+|  | 3 | 13 | Dazu Flammenwerfer und Panzerplatte, 3 Regalplätze |
+| Funkraum | 1 | 5 | Vier statt drei Aufträge zur Wahl |
+|  | 2 | 10 | Die Räume neben der Schleuse sind beim Andocken schon bekannt |
+| Werkstatt (später) |  |  | Einmal pro Mission etwas Hülle flicken |
+| Krankenstation (später) |  |  | Die erste Rettung kostet das Fass weniger |
+| Trainingsraum (später) |  |  | Schaltet die [Fähigkeiten](#fähigkeiten-stärker-werden) frei |
+
+**Regal:** Was ein Marine bei einem Sieg vom Wrack mitbringt, bleibt dort und steht bei jeder Mission einmal bereit. Ist es voll, kann der Captain etwas aussortieren.
+
+**Das Alien wächst mit:** Ab drei Ausbaustufen hält es 1 Treffer mehr aus, bis es flieht, ab fünf 2. Der Ausbau soll mehr Auswahl geben, nicht das Spiel leicht machen: In der Simulation bleibt die Siegchance über alle Stufen etwa gleich.
+
 ## Missionen
 
-Jedes Deck hat einen eigenen Auftrag. Vor jedem Deck zieht das Spiel **drei Karten aus dem Missionsdeck**, und **der Captain wählt eine**. Die anderen stimmen am Handy ab, das ist aber nur ein Rat: Er entscheidet allein und kann nicht überstimmt werden.
+Jedes Deck hat einen eigenen Auftrag. Vor jedem Deck zieht das Spiel **drei Karten aus dem Missionsdeck** (mit Funkraum vier), und **der Captain wählt eine**. Die anderen stimmen am Handy ab, das ist aber nur ein Rat: Er entscheidet allein und kann nicht überstimmt werden.
 
 Nicht gewählte Karten kommen unter den Stapel. Eine gespielte Mission kommt erst wieder, wenn das Deck durch ist. So verläuft kein Abend wie der andere.
 
@@ -303,4 +342,4 @@ Alle Zahlen in diesem Konzept sind Startwerte und noch nicht getestet. Zielwert 
 
 - [ ] Spricht der Bordcomputer mit Stimme, oder erscheinen seine Sätze nur als Text?
 - [ ] Reichen 6 Spieler, oder sollen es 8 sein wie bei QuizAbend?
-- [ ] Lieber 45 Minuten am Stück oder eine Kampagne über mehrere Abende?
+- [x] Lieber 45 Minuten am Stück oder eine Kampagne über mehrere Abende? Kampagne, siehe [Die Basis](#die-basis-das-bergungsschiff-nachsicht).

@@ -18,6 +18,7 @@ Kooperativer Dungeon-Crawler fürs Wohnzimmer, 2–6 Spieler: Fernseher = Karte,
 - **Namen:** Jede Figur hat einen festen Nachnamen nach einer bekannten Spirituosenmarke, **ganz leicht verfremdet**, nie der echte Markenname (`ROLLEN` in `public/spiel.js`), Spieler wählen nur den Rufnamen. Im Spiel nie kommentieren.
 - **Captain ist ein Amt, keine Klasse:** Einer aus dem Trupp hat es zusätzlich zu seiner Klasse. **Der Captain wählt die Mission allein**, die Stimmen der anderen sind nur ein Rat.
 - **Ausrüstung ist klassenabhängig** (`public/ausruestung.js`): ohne Malus, mit Malus oder gar nicht. Man findet sie auf dem Schiff, und sie ist an der Figur zu sehen.
+- **Die Lobby ist das eigene Bergungsschiff** (`public/basis.js`) und der Fortschritt über mehrere Abende. Er gehört **dem Trupp**, nicht einzelnen Spielern; jeder profitiert über besseren Startloot vor der Mission. **Trinken bringt nie Fortschritt.**
 - **Für Erwachsene.** Trinkmenge je Person bleibt gedeckelt, Alkoholfrei und „Abgießen“ gehen jederzeit und ohne Nachteil.
 
 ## Technik (geplant)
@@ -27,4 +28,4 @@ Kooperativer Dungeon-Crawler fürs Wohnzimmer, 2–6 Spieler: Fernseher = Karte,
 - **Fernsehbild in 3D wie in [Party](https://github.com/mashine-84/Party):** gleiche Perspektive (schräg von vorn oben, folgt den Figuren) und Modelle aus Blender per Skript (`werkstatt/LIESMICH.md`). **Der Stil ist realistisch und düster wie alter Sci-Fi-Horror, kein Spielzeuglook** (ausdrücklicher Wunsch). Braucht Laptop oder Mini-PC.
 - **Raspberry Pi 3B mit 720p** nur mit der gezeichneten Karte (`/tv?flach=1`), sie muss weiter funktionieren: nur `transform` und `opacity` animieren, feste helle Flächen vermeiden (OLED), ein einziger AudioContext.
 - **iPhones können im Browser nicht vibrieren:** Jede Rückmeldung braucht auch Bild oder Ton.
-- Laufzeitdateien und Zugangsdaten (`hue.json` usw.) nie committen. Das Repo ist öffentlich.
+- Laufzeitdateien und Zugangsdaten (`hue.json`, `kampagne.json` usw.) nie committen. Das Repo ist öffentlich.

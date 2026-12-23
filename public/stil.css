@@ -59,7 +59,6 @@ button,input{font:inherit;color:inherit}
 .tv .lobby .links{padding:64px 0 0 64px;display:flex;flex-direction:column}
 .tv .lobby h1{font-size:148px;font-weight:700;line-height:.84;letter-spacing:-2px}
 .tv .lobby p{font:400 28px/1.4 var(--text);margin-top:26px;max-width:700px}
-.tv .lobby .wer-da{margin-top:auto;margin-bottom:56px;display:flex;gap:40px;min-height:110px}
 .tv .lobby .rechts{position:relative;background:var(--bier);color:var(--tief);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:34px;font-weight:700}
 .tv .lobby .rechts::before{content:'';position:absolute;left:0;right:0;top:0;height:46px;background:var(--schaum)}
 .tv .lobby .qr{width:270px;height:270px}.tv .lobby .qr svg{width:100%;height:100%}
@@ -78,7 +77,7 @@ button,input{font:inherit;color:inherit}
 .tv .ort i{font-style:normal;margin-left:9px;padding:1px 7px 2px;text-shadow:none}
 .tv .ort .d{background:var(--rot);color:#fff}.tv .ort .l{color:#0a0805;background:var(--bier)}.tv .ort .z{color:var(--schaum);border:1px solid var(--schaum);padding:0 6px 1px}
 .tv .wer3{font:600 19px/1 var(--eng);color:var(--schaum);text-shadow:var(--dunst);padding-bottom:5px;border-bottom:2px solid var(--c)}
-.tv.tief .spielfeld::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 62%,rgba(2,4,5,.93) 86%),linear-gradient(90deg,transparent 74%,rgba(2,4,5,.8));pointer-events:none}
+.tv.tief .spielfeld::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(2,4,5,.75),transparent 11%),linear-gradient(transparent 62%,rgba(2,4,5,.93) 86%),linear-gradient(90deg,transparent 74%,rgba(2,4,5,.8));pointer-events:none}
 .tv.tief :is(.kopf,.konsole,.szene,.bord,.trupp,.uhr){z-index:2}
 .tv.tief .kopf{left:36px;right:36px;top:26px;font:400 16px 'B612 Mono',monospace;color:var(--matt)}
 .tv.tief .kopf b{font:400 16px 'B612 Mono',monospace;color:var(--schaum)}.tv.tief .kopf .lage{font-size:18px;color:var(--bier)}
@@ -91,7 +90,7 @@ button,input{font:inherit;color:inherit}
 .tv.tief .bord span{display:none}
 .tv.tief .szene{top:546px;left:36px;width:940px;text-align:left;font-size:30px;font-weight:600;text-shadow:var(--dunst)}
 .tv.tief .trupp{left:36px;right:36px;top:636px;height:60px;gap:36px}
-.tv.tief .mann{align-items:flex-start;max-width:none}.tv.tief .mann>div{flex:1;position:relative;border-left:3px solid var(--c);padding-left:12px}
+.tv.tief .mann{align-items:flex-start;max-width:none;min-width:0}.tv.tief .mann>div{flex:1;position:relative;border-left:3px solid var(--c);padding-left:12px}
 .tv.tief .mann strong{display:inline;font-size:23px;font-weight:600}.tv.tief .mann em{display:inline;margin-left:10px;font:400 13px 'B612 Mono',monospace}
 .tv .mann .amt{display:inline;height:.68em;width:auto;margin-right:.32em;fill:currentColor}.tv .mann strong span{font-weight:500;opacity:.72}.tv.tief .mann>div{white-space:nowrap;overflow:hidden}
 .tv.tief .mann .striche{margin-top:9px;height:13px}.tv.tief .mann .stand{position:absolute;right:0;bottom:-5px;font:400 21px 'B612 Mono',monospace}
@@ -99,6 +98,11 @@ button,input{font:inherit;color:inherit}
 .tv .ruestung{display:inline-flex;gap:10px;vertical-align:middle;margin-top:4px}.tv .ruestung b{color:var(--schaum)}.tv .ruestung .dienst{color:var(--matt)}.tv .ruestung .malus{color:var(--rot)}.tv .ruestung .ding{width:44px;height:22px}
 .tv:not(.tief) .mann em{display:inline-block;margin-right:10px}.tv:not(.tief) .ruestung{gap:6px}.tv:not(.tief) .ruestung .ding{width:38px;height:19px}
 .tv.tief .ruestung{position:absolute;right:34px;bottom:-4px;margin:0;gap:6px}.tv.tief .ruestung .ding{width:36px;height:18px}.tv.tief .mann .striche{margin-right:122px}
+.tv .ort .v{color:#8d8a7e;border:1px solid #55534a;padding:0 6px 1px}
+.tv .schiffzeile{order:4;display:flex;gap:18px;align-items:baseline;font:600 24px var(--eng);margin-bottom:44px}.tv .schiffzeile b{color:var(--bier);font-weight:700}.tv .schiffzeile span{color:var(--matt)}
+.tv.wartet :is(.kopf,.konsole,.szene,.bord,.trupp,.uhr,.vorrat,.flachauftrag){visibility:hidden}
+.tv.wartet:not(.tief) .karte{transform:scale(.87);transform-origin:0 0;top:28px}.tv.wartet:not(.tief) .lobby{background:none}.tv.wartet:not(.tief) .lobby .links{padding:0 0 0 40px;justify-content:flex-end}.tv.wartet:not(.tief) .lobby h1{font-size:84px;letter-spacing:0}.tv.wartet:not(.tief) .lobby h1 br{display:none}.tv.wartet:not(.tief) .lobby p{font-size:19px;margin:10px 0 14px}.tv.wartet:not(.tief) .schiffzeile{margin-bottom:26px}
+.tv .karten.vier{gap:18px}.tv .karten.vier .mkarte{width:288px;font-size:18px;padding:16px 16px}.tv .karten.vier .mkarte strong{font-size:36px}
 .tv .ort .f{display:inline-block;vertical-align:-4px;padding:0 3px;color:#0a0805;background:var(--schaum)}.tv .ort .f .ding{width:36px;height:18px}
 .tv.tief .knapp .striche i.an{background:var(--rot)}.tv.tief .knapp .stand{color:var(--rot)}
 .tv.tief .gross{z-index:3;background:rgba(2,4,5,.86);gap:14px}.tv.tief .lobby,.tv.tief .rotlicht{z-index:4}
@@ -107,9 +111,9 @@ button,input{font:inherit;color:inherit}
 .tv.tief .gross.offen{background:linear-gradient(90deg,rgba(2,4,5,.9) 12%,rgba(2,4,5,.4) 34%,transparent 52%);align-items:flex-start;text-align:left;padding-left:56px}
 .tv.tief .gross.offen p{max-width:330px;font-size:18px}.tv.tief .gross.offen .zahl{font-size:170px;font-weight:600}.tv.tief .gross.offen .rollt{width:140px;height:140px}
 .tv.tief .lobby{background:linear-gradient(90deg,transparent 45%,rgba(2,4,5,.88) 74%),linear-gradient(transparent 40%,rgba(2,4,5,.9))}
-.tv.tief.wartet :is(.kopf,.konsole,.szene,.bord,.trupp,.uhr){visibility:hidden}.tv.tief .lobby h1 br{display:none}.tv.tief .lobby h1{white-space:nowrap}
+.tv.tief .lobby h1 br{display:none}.tv.tief .lobby h1{white-space:nowrap}
 .tv.tief .lobby .links{padding:0 0 0 56px;justify-content:flex-end}
-.tv.tief .lobby h1{order:2;font-size:92px;font-weight:500;letter-spacing:5px;line-height:.95}.tv.tief .lobby p{order:3;max-width:620px;margin:16px 0 52px;font:400 17px/1.6 'B612 Mono',monospace;color:var(--matt)}.tv.tief .lobby .wer-da{display:none}
+.tv.tief .lobby h1{order:2;font-size:92px;font-weight:500;letter-spacing:5px;line-height:.95}.tv.tief .lobby p{order:3;max-width:620px;margin:14px 0 16px;font:400 17px/1.6 'B612 Mono',monospace;color:var(--matt)}.tv.tief .schiffzeile{font:400 17px 'B612 Mono',monospace}
 .tv.tief .lobby .rechts{background:none;color:var(--schaum);gap:12px;font-size:28px;font-weight:600}.tv.tief .lobby .rechts::before{display:none}.tv.tief .lobby .rechts small{font:400 17px 'B612 Mono',monospace;color:var(--bier)}
 .tv.tief .lobby .qr{width:230px;height:230px}
 .tv.tief .tonknopf{background:none;border:1px solid #57564e;font:400 14px 'B612 Mono',monospace;padding:8px 12px;right:36px;top:20px;bottom:auto}
@@ -196,6 +200,11 @@ button,input{font:inherit;color:inherit}
 .handy .ruest>span{display:flex;align-items:center;gap:7px;height:36px;padding:0 8px;background:var(--tief);min-width:0;text-align:left}.handy .ruest .ding{width:34px;height:17px}.handy .ruest em{font:600 14px/1.05 var(--eng);min-width:0}.handy .ruest .leer{color:var(--matt)}
 .handy .ruest i{display:block;font:600 12px/1.1 var(--text);color:#ff9c8a}
 .handy .rollt{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}.handy .rollt>*{flex:none}
+.handy .schiffknopf{display:flex;align-items:center;gap:10px;border:0;border-left:5px solid var(--bier);background:var(--tief);padding:0 12px;min-height:46px;width:100%;cursor:pointer;font:600 17px var(--eng);text-align:left;white-space:nowrap}.handy .schiffknopf span{color:var(--matt);font-weight:500}.handy .schiffknopf i{margin-left:auto;font-style:normal;color:var(--bier)}
+.handy h3 em{float:right;font:400 14px/1.6 var(--text);color:var(--matt)}.handy .rollt .tafel>p{font-size:15px;line-height:1.35;margin-top:5px}.handy .dann b{display:block;font-size:13px;color:var(--matt);font-weight:600}.handy .klein{min-height:44px;font-size:16px;border-color:var(--matt);color:var(--matt)}
+.handy .regal{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.handy .regal button{margin-left:auto;min-height:38px;padding:0 10px;background:none;border:1px solid var(--matt);font-size:14px}
+.handy .stuecke{display:grid;gap:3px}.handy .stueck{display:flex;align-items:center;gap:10px;width:100%;border:0;border-left:5px solid transparent;background:var(--tief);padding:7px 10px;text-align:left;cursor:pointer;min-height:52px}.handy .stueck .ding{width:44px;height:22px}.handy .stueck span{flex:1;font-size:13.5px;line-height:1.25;color:var(--matt)}.handy .stueck b{display:block;font:600 18px/1.15 var(--eng);color:var(--schaum)}.handy .stueck i{display:block;font-style:normal;color:#ff9c8a}.handy .stueck em{flex:none;font:600 14px var(--eng);color:var(--matt)}
+.handy .stueck.an{border-color:var(--bier);background:#2a1c0a}.handy .stueck:disabled{opacity:.45}
 .handy .gib{display:grid;grid-template-columns:1fr 1fr;gap:6px}.handy .gib .neben{min-height:44px;font-size:16.5px;border-color:var(--matt)}.handy .gib:empty{display:none}
 .handy .plant{overflow-y:auto;touch-action:pan-y}.handy .plant>*{flex-shrink:0}.handy .plant .luft{flex-shrink:1}.handy .plant .haupt{position:sticky;bottom:0;z-index:1}   /* auf sehr kleinen Handys scrollt der Rest, der Knopf bleibt */
 .handy .dingkarte{display:flex;gap:12px;align-items:flex-start}.handy .dingkarte .ding{width:64px;height:32px;margin-top:2px}.handy h3{font:700 22px/1.05 var(--eng)}.handy .dingkarte p{font-size:15px;line-height:1.35;margin-top:4px}.handy .dingkarte .malus{color:#ff9c8a;font-weight:600}

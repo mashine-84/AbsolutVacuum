@@ -3,9 +3,9 @@
 // herein kommen Befehle (befehl), heraus gehen Ansichten (ansichtTV, ansichtHandy).
 // Geheimes (Bewegung nebenan, Scanner) steht nur in ansichtHandy des jeweiligen Spielers.
 (function (root, fabrik) {
-  if (typeof module === 'object' && module.exports) module.exports = fabrik(require('./schiff.js'), require('./ausruestung.js'));
-  else root.Spiel = fabrik(root.Schiff, root.Ausruestung);
-})(typeof self !== 'undefined' ? self : this, function (Schiff, Ausruestung) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrik(require('./schiff.js'), require('./ausruestung.js'), require('./basis.js'));
+  else root.Spiel = fabrik(root.Schiff, root.Ausruestung, root.Basis);
+})(typeof self !== 'undefined' ? self : this, function (Schiff, Ausruestung, Basis) {
   'use strict';
   const { DINGE, eignung } = Ausruestung;
 
@@ -40,7 +40,7 @@
   const BOTNAMEN = ['Mika', 'Toni', 'Kim', 'Robin', 'Alex'];
 
   // Zahlen zum Ausprobieren. Schaden und Tempo entsprechen Deck 2 (Jäger), weil der Mock nur ein Deck hat.
-  const WERTE = { striche: 10, fassJe: 5, huelle: 20, alienSchaden: 2, alienJeMarine: 2, alienTempo: 2, nachMax: 10, planenMs: 60000, wahlMs: 60000, karten: 3 };
+  const WERTE = { striche: 10, fassJe: 5, huelle: 20, alienSchaden: 2, alienJeMarine: 2, alienTempo: 2, nachMax: 10, planenMs: 60000, wahlMs: 60000, ruestMs: 90000, karten: 3 };
 
   const SPRUECHE = {
     start: ['Willkommen an Bord. Bitte beachten Sie, dass sich derzeit kein Personal um Sie kümmern kann.', 'Willkommen an Bord. Die Zahl der Rettungswesten entspricht der Zahl der Passagiere von gestern.'],
@@ -53,6 +53,7 @@
     repariert: ['Der Schaden ist behoben. Niemand muss davon erfahren.', 'Danke. Die Wartung war erst für nächstes Jahr vorgesehen.'],
     vertrieben: ['Der Gast hat den Raum verlassen. Er hat keine Bewertung hinterlassen.', 'Es ist jetzt in der Lüftung. Bitte atmen Sie sparsam.'],
     wahl: ['Es liegen Aufträge vor. Der Captain möge sich für einen entscheiden. Die anderen bleiben liegen.', 'Bitte wählen Sie eine Tätigkeit. Keine davon ist versichert.'],
+    ruesten: ['Die Waffenkammer ist geöffnet. Bitte bringen Sie alles zurück, auch sich selbst.', 'Ausgabe von Dienstgerät. Der Empfang ist mit Ihrem Leben zu quittieren.'],
     kern: ['Sie tragen nun einen Energiekern. Bitte nicht fallen lassen. Wirklich nicht.'],
     kiste: ['Die Mitnahme von Bordverpflegung ist untersagt. Wir sehen kurz weg.'],
     mensch: ['Ein Mitarbeiter wurde gefunden. Seine Überstunden verfallen zum Monatsende.'],
@@ -68,7 +69,9 @@
   const ABBRUCH = {};
 
   class Spiel {
-    constructor({ beiAenderung = () => {}, tempo = 1, zufall = Math.random } = {}) {
+    // basis: gespeicherter Stand des Bergungsschiffs, speichere: bekommt ihn nach jeder Änderung
+    constructor({ beiAenderung = () => {}, tempo = 1, zufall = Math.random, basis = null, speichere = () => {} } = {}) {
+      this.basis = Basis.pruefe(basis); this.speichere = speichere;
       this.melde = beiAenderung; this.tempo = tempo; this.zufall = zufall;
       this.lauf = 0; this.nr = 0; this.stapel = [];   // Missionsdeck: gespielte Karten kommen erst wieder, wenn alle durch sind
       this.marines = []; this.bots = true; this.captainId = null;
@@ -85,7 +88,7 @@
       this.alien = { raum: this.schiff.brut, leben: 0, weg: 0, wach: false };
       this.fass = this.fassMax = 0; this.huelle = WERTE.huelle;
       this.defekte = {}; this.laerm = {}; this.entdeckt = new Set([this.schiff.start]);
-      this.mission = null; this.missionId = null; this.wahl = null; this.stufe = 0; this.dinge = []; this.rest = {}; this.gezogen = new Set(); this.lagerLeer = new Set(); this.funde = {};
+      this.mission = null; this.missionId = null; this.wahl = null; this.stufe = 0; this.dinge = []; this.rest = {}; this.gezogen = new Set(); this.lagerLeer = new Set(); this.funde = {}; this.lager = null; this.lohn = null;
       this.wurf = null; this.prost = null; this.treffer = null; this.geraeusch = null; this.gesagt = {}; this.gewarnt = new Set();
       this.melde();
     }
@@ -158,6 +161,7 @@
       }
       return [];
     }
+    alienLeben() { return WERTE.alienJeMarine * this.marines.length + Basis.bedrohung(this.basis); }
     alienDa() { return this.alien.wach && !this.alien.weg; }
     alienSichtbar() { return this.alienDa() && this.lebende().some(m => m.raum === this.alien.raum); }
     naehe() {                           // Abstand des Aliens zum nächsten Marine, 9 = nicht da
@@ -197,6 +201,15 @@
       else if (b.art === 'rolle' && this.phase === 'lobby' && ROLLEN[b.rolle] && !this.marines.some(x => x.rolle === b.rolle)) m.rolle = b.rolle;
       else if (b.art === 'bots' && this.phase === 'lobby') this.bots = !!b.an;
       else if (b.art === 'captain' && this.phase === 'lobby' && this.captain() === m && this.marines.some(x => x.id === b.an && !x.bot)) this.captainId = b.an;
+      // Der Captain baut das Schiff mit dem Bergegut aller aus
+      else if (b.art === 'ausbauen' && this.phase === 'lobby' && this.captain() === m) {
+        const n = Basis.naechste(this.basis, b.raum); if (!n || n.kosten > this.basis.gut) return {};
+        this.basis.gut -= n.kosten; this.basis.stufen[b.raum]++; this.szene = `${Basis.RAEUME[b.raum].name}: Stufe ${this.basis.stufen[b.raum]}`; this.speichere(this.basis);
+      }
+      else if (b.art === 'aussortieren' && this.phase === 'lobby' && this.captain() === m && this.basis.regal.includes(b.ding)) { this.basis.regal = this.basis.regal.filter(x => x !== b.ding); this.speichere(this.basis); }
+      else if (b.art === 'neuekampagne' && this.phase === 'lobby' && this.captain() === m) { this.basis = Basis.neu(); this.szene = ''; this.speichere(this.basis); }
+      else if (b.art === 'ruesten' && this.phase === 'ausruesten' && !m.fertig && ['waffe', 'geraet'].includes(b.platz)) this.rueste(m, b.platz, b.ding);
+      else if (b.art === 'bereit' && this.phase === 'ausruesten') m.fertig = !!b.an;
       else if (b.art === 'start' && this.phase === 'lobby') { this.starte(); return {}; }
       else if (b.art === 'stimme' && this.phase === 'mission' && this.wahl.karten.includes(b.karte)) this.wahl.stimmen[id] = b.karte;
       else if (b.art === 'mission' && this.phase === 'mission' && this.wahl.chef === id && this.wahl.karten.includes(b.karte)) this.wahl.fest = b.karte;
@@ -236,12 +249,14 @@
         this.frisch(b); this.marines.push(b);
       }
       this.fass = this.fassMax = WERTE.fassJe * this.marines.length;
-      this.alien.leben = WERTE.alienJeMarine * this.marines.length;
+      this.alien.leben = this.alienLeben();
       this.verteileFunde();
       this.partie().catch(e => { if (e !== ABBRUCH) console.error(e); });
     }
     async partie() {
       await this.waehleMission();
+      await this.ausruesten();
+      if (this.basis.stufen.funk >= 2) this.nachbarn[this.schiff.start].forEach(r => this.entdeckt.add(r));   // Funkraum: schon ausgekundschaftet
       this.phase = 'ansage'; this.sage('start'); this.szene = '';
       await this.warte(6500);
       while (!this.ende) {
@@ -251,12 +266,34 @@
         if (!this.ende) await this.gegner();
         if (!this.ende) await this.leck();
       }
+      this.rechneAb();
       this.phase = 'ende'; this.szene = ''; this.melde();
+    }
+    // Vor der Mission holt sich jeder Startloot aus der Waffenkammer. Wie gut der ist, hängt an ihrer Stufe.
+    async ausruesten() {
+      this.lager = Basis.lager(this.basis, this.marines.length); this.phase = 'ausruesten'; this.szene = ''; this.spruch = ''; this.sage('ruesten');
+      this.marines.forEach(m => { m.fertig = false; });
+      const lauf = this.lauf; this.marines.filter(m => m.bot).forEach((m, i) => setTimeout(() => { if (lauf !== this.lauf || this.phase !== 'ausruesten') return; this.botRuesten(m); m.fertig = true; this.melde(); if (this.warter) this.warter(); }, (2500 + i * 1200) * this.tempo));
+      await this.warteAuf(() => this.marines.every(m => m.fertig), WERTE.ruestMs);
+      await this.warte(900); this.marines.forEach(m => { m.fertig = false; }); this.lager = null;
+    }
+    rueste(m, platz, id) {              // id aus dem Lager oder leer für „nichts“. Das bisherige Stück geht zurück.
+      const x = id && this.lager.find(l => l.id === id); if (x && (DINGE[x.art].platz !== platz || eignung(x.art, m.rolle) === 'nie' || (!x.rest && !(m[platz] && m[platz].lager === id)))) return false;
+      if (m[platz]) this.lager.find(l => l.id === m[platz].lager).rest++;
+      m[platz] = x ? { art: x.art, n: DINGE[x.art].n || 0, lager: x.id } : null; if (x) x.rest--; return true;
+    }
+    botRuesten(m) { ['flammen', 'schrot', 'bolzen', 'schweiss', 'platte', 'tank', 'melder', 'granate'].forEach(art => { const p = DINGE[art].platz, x = this.lager.find(l => l.art === art && l.rest); if (!m[p] && x && eignung(art, m.rolle) === 'gut') this.rueste(m, p, x.id); }); }
+    // Bergegut gibt es nur für Missionen, auch für verlorene. Was jemand bei einem Sieg vom Wrack mitbringt, kommt ins Regal, solange Platz ist.
+    rechneAb() {
+      const b = this.basis, sieg = this.ende === 'sieg', gut = sieg ? Basis.LOHN.sieg(this.mission.gefahr) : Basis.LOHN.niederlage, mit = [];
+      if (sieg) this.lebende().forEach(m => [m.waffe, m.geraet].forEach(x => { if (x && !x.lager && !b.regal.includes(x.art) && b.regal.length < b.stufen.waffen) { b.regal.push(x.art); mit.push(x.art); } }));
+      b.gut += gut; b.missionen++; if (sieg) b.siege++; this.lohn = { gut, mit }; this.speichere(b);
     }
     // Drei Karten ziehen, der Trupp stimmt ab, der Captain entscheidet.
     async waehleMission() {
-      if (this.stapel.length < WERTE.karten) { const neu = Object.keys(MISSIONEN).filter(x => !this.stapel.includes(x)); for (let i = neu.length - 1; i > 0; i--) { const j = Math.floor(this.zufall() * (i + 1)); [neu[i], neu[j]] = [neu[j], neu[i]]; } this.stapel.push(...neu); }
-      const karten = this.stapel.splice(0, WERTE.karten), chef = this.captain();
+      const anzahl = WERTE.karten + (this.basis.stufen.funk ? 1 : 0);
+      if (this.stapel.length < anzahl) { const neu = Object.keys(MISSIONEN).filter(x => !this.stapel.includes(x)); for (let i = neu.length - 1; i > 0; i--) { const j = Math.floor(this.zufall() * (i + 1)); [neu[i], neu[j]] = [neu[j], neu[i]]; } this.stapel.push(...neu); }
+      const karten = this.stapel.splice(0, anzahl), chef = this.captain();
       this.wahl = { karten, stimmen: {}, chef: chef.id, fest: null }; this.phase = 'mission'; this.szene = ''; this.sage('wahl');
       const lauf = this.lauf; this.marines.filter(m => m.bot).forEach((m, i) => setTimeout(() => { if (lauf === this.lauf && this.wahl) { this.wahl.stimmen[m.id] = this.eins(karten); this.melde(); } }, (2500 + i * 900) * this.tempo));
       await this.warteAuf(() => this.wahl.fest, WERTE.wahlMs);
@@ -440,7 +477,7 @@
     }
     async vertreibenPruefen() {
       if (this.alien.leben > 0) return;
-      this.alien.weg = 2; this.alien.leben = WERTE.alienJeMarine * this.marines.length;
+      this.alien.weg = 2; this.alien.leben = this.alienLeben();
       this.szene = 'Es flieht in die Lüftung'; this.sage('vertrieben');
       await this.warte(2200);
     }
@@ -543,10 +580,13 @@
     }
 
     // ---------- Ansichten ----------
+    // In der Lobby, bei der Missionswahl und beim Ausrüsten ist der Trupp noch auf dem eigenen Schiff
+    anBord() { return ['lobby', 'mission', 'ausruesten'].includes(this.phase); }
     gemeinsam() {
-      return { phase: this.phase, runde: this.runde, rest: this.frist ? Math.max(0, this.frist - Date.now()) : 0, szene: this.szene, ende: this.ende, bots: this.bots, captain: (this.captain() || {}).id || null,
+      const bord = this.anBord() ? () => (this.phase === 'ausruesten' ? 'b-waffen' : 'b-messe') : null;
+      return { phase: this.phase, runde: this.runde, rest: this.frist ? Math.max(0, this.frist - Date.now()) : 0, szene: this.szene, ende: this.ende, bots: this.bots, basis: { ...Basis.blick(this.basis), lager: bord ? (this.lager || Basis.lager(this.basis, this.marines.length)).map(l => ({ ...l })) : null }, lohn: this.lohn, captain: (this.captain() || {}).id || null,
         fass: this.fass, fassMax: this.fassMax, huelle: this.huelle, huelleMax: WERTE.huelle,
-        marines: this.marines.map(m => ({ id: m.id, name: m.name, rolle: m.rolle, raum: m.raum, glas: m.glas, echt: m.echt, ko: m.ko, fertig: m.fertig, bot: !!m.bot, traegt: (this.dinge.find(d => d.traeger === m.id) || {}).art || null, aktionen: m.aktionen, extra: m.extra, schutz: m.schutz, waffe: m.waffe && { ...m.waffe }, geraet: m.geraet && { ...m.geraet } })),
+        marines: this.marines.map(m => ({ id: m.id, name: m.name, rolle: m.rolle, raum: bord ? bord(m) : m.raum, glas: m.glas, echt: m.echt, ko: m.ko, fertig: m.fertig, bot: !!m.bot, traegt: (this.dinge.find(d => d.traeger === m.id) || {}).art || null, aktionen: m.aktionen, extra: m.extra, schutz: m.schutz, waffe: m.waffe && { ...m.waffe }, geraet: m.geraet && { ...m.geraet } })),
         mission: this.mission && { id: this.missionId, name: this.mission.name, kurz: this.mission.kurz, sonder: this.mission.sonder, gefahr: this.mission.gefahr, sieg: this.mission.sieg, schritte: this.fortschritt() }, ziele: this.ende ? [] : this.ziele(),
         wahl: this.wahl && { chef: this.wahl.chef, fest: this.wahl.fest, karten: this.wahl.karten.map(k => ({ id: k, name: MISSIONEN[k].name, kurz: this.missionen[k].kurz, sonder: MISSIONEN[k].sonder, gefahr: MISSIONEN[k].gefahr, dafuer: this.marines.filter(m => this.wahl.stimmen[m.id] === k).map(m => m.name) })) },
         wurf: this.wurf && { ...this.wurf }, prost: this.prost && { ids: this.prost.ids, los: this.prost.los - Date.now(), da: Object.keys(this.prost.getippt), ergebnis: this.prost.ergebnis } };
@@ -567,6 +607,7 @@
     // Funde sieht man erst, wenn der Raum entdeckt ist, am Handy auch nebenan
     gesehen(raeume) { const f = {}; Object.entries(this.funde).forEach(([r, x]) => { if (raeume.has(r)) f[r] = { ...x }; }); return f; }
     ansichtTV() {
+      if (this.anBord()) return { ...this.gemeinsam(), ziele: [], karte: Basis.karte(this.basis), hebel: [], funde: {}, spruch: this.spruch, entdeckt: Basis.offen(this.basis), defekte: {}, laerm: {}, dunkel: false, alien: null, naehe: 9, geraeusch: null, treffer: null, dinge: [], gezogen: [] };
       const defekte = {}; Object.entries(this.defekte).forEach(([r, d]) => { defekte[r] = d; });
       const hebel = this.missionId === 'notstrom' ? this.mission.schritte[0].orte.filter(r => this.entdeckt.has(r)) : [];
       return { ...this.gemeinsam(), karte: this.karte(new Set([...this.entdeckt, ...(this.ende ? [] : this.ziele())]), this.entdeckt), hebel, funde: this.gesehen(this.entdeckt), spruch: this.spruch, entdeckt: [...this.entdeckt], defekte, laerm: this.phase === 'planen' ? this.geplanterLaerm() : this.laerm,
@@ -585,7 +626,7 @@
       a.funde = this.gesehen(nah);
       a.vorrat = this.schiff.raeume.map(r => r.id).filter(r => nah.has(r) && this.istLager(r) && !this.lagerLeer.has(r));
       this.schiff.raeume.forEach(r => { const t = this.entdeckt.has(r.id) || this.nachbarn[m.raum].includes(r.id) || this.schrittJetzt() && !this.schrittJetzt().einer ? this.tunIn(r.id, id) : null; if (t) a.tun[r.id] = t; });
-      a.ich = { ...a.marines.find(x => x.id === id), plan: m.plan, nach: m.nach, ab: this.trefferAb(m), laerm: { angreifen: this.laermVon(m, 'angreifen'), reparieren: this.laermVon(m, 'reparieren') } };
+      a.ich = { ...a.marines.find(x => x.id === id), plan: m.plan, nach: m.nach, ab: this.trefferAb(m), fertig: m.fertig, laerm: { angreifen: this.laermVon(m, 'angreifen'), reparieren: this.laermVon(m, 'reparieren') } };
       a.alienHier = this.alienDa() && this.alien.raum === m.raum;
       a.warnung = this.gewarnt.has(id);
       return a;

@@ -9,7 +9,7 @@
   const mx = r => (r.x - 1.5) * PX, mz = r => (r.y - 1) * PZ;
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), klemm = (v, a, b) => Math.max(a, Math.min(b, v)), sanft = (d, t) => 1 - Math.exp(-d * t), zf = (n = 1) => (Math.random() - .5) * 2 * n;
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const LICHT = { lager: '#ffcf98', kuehl: '#b5d8ff', maschine: '#ffb870', brut: '#c2cf86', schleuse: '#d4e2ff', gang: '#e6ddc4', bar: '#ffa858', aufzug: '#dfeaff', kranken: '#d8f6ff', quartier: '#ffc68c', kern: '#ff9a68' };
+  const LICHT = { lager: '#ffcf98', kuehl: '#b5d8ff', maschine: '#ffb870', brut: '#c2cf86', schleuse: '#d4e2ff', gang: '#e6ddc4', bar: '#ffa858', aufzug: '#dfeaff', kranken: '#d8f6ff', quartier: '#ffc68c', kern: '#ff9a68', messe: '#ffd6a6', waffen: '#ffe6c4', funk: '#bfeee0' };
 
   function lies(buf) {                                     // Netze aus werkstatt/raeume.py
     const n = new DataView(buf).getUint32(0, true), kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = {}, c = new T.Color();
@@ -87,7 +87,7 @@
     function neuerMarine(m, i) { const r = R(m.raum); return { i, f: figuren[m.rolle], rolle: m.rolle, x: mx(r), z: mz(r) + .8, yaw: 0, ziel: 0, weg: [], stand: m.glas }; }
 
     // ---------- Kleinteile ----------
-    let kern = null, crew = null; const dinge = [], funde = [], lichtM = new T.MeshBasicMaterial({ color: '#ffa030' }); const ringe = [], funken = [], dunst = [];
+    let kern = null, crew = null; const dinge = [], funde = [], regal = [], lichtM = new T.MeshBasicMaterial({ color: '#ffa030' }); const ringe = [], funken = [], dunst = [];
     const FM = { strom: [5, 4, 2], rohr: [1.1, .5, .08], riss: [.7, 1, 1.4], schuss: [6, 3.6, 1.2], blut: [1.2, .5, .06] }, funkeG = new T.SphereGeometry(.016, 5, 4), funkeM = {}; for (const n in FM) funkeM[n] = new T.MeshBasicMaterial({ color: new T.Color(...FM[n]) });
     function funke(art, x, y, z, vx, vy, vz, l) { if (funken.length > 140) return; const m = mesh(funkeG, funkeM[art]); m.position.set(x, y, z); funken.push({ m, v: V(vx, vy, vz), l, l0: l, g: art === 'riss' ? 0 : 9 }); }
     const rauchBild = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); for (let i = 0; i < 70; i++) { const w = Math.random() * 7, d = Math.random() * 74, r = 22 + Math.random() * 44, x = 128 + Math.cos(w) * d, y = 128 + Math.sin(w) * d, v = g.createRadialGradient(x, y, 0, x, y, r); v.addColorStop(0, 'rgba(255,255,255,.075)'); v.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = v; g.fillRect(0, 0, 256, 256); } const v = g.createRadialGradient(128, 128, 20, 128, 128, 126); v.addColorStop(0, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = v; g.fillRect(0, 0, 256, 256); return new T.CanvasTexture(c); })();
@@ -133,11 +133,21 @@
       Object.entries(a.funde).forEach(([id, x]) => { const r = R(id), f = raeume[id].f, g = new T.Group(), w = DINGE[x.art].platz === 'waffe'; g.position.set(mx(r) + f * 1.98, 0, mz(r) + 1.12); g.rotation.y = -.35 * f; sc.add(g); mesh(O.fundkiste, [stoffe[2], stoffe[2]], g, true);
         const d = mesh(O[(w ? 'w_' : 'g_') + x.art], [stoffe[2], stoffe[2]], g, true); if (w) { d.scale.setScalar(1.25); d.rotation.set(0, Math.PI / 2, Math.PI / 2 - .12, 'YXZ'); d.position.set(-.3, .4, .02); } else { d.scale.setScalar(1.7); d.rotation.set(-.5, .3, 0); d.position.set(0, x.art === 'platte' ? .56 : .54, 0); }
         g.licht = mesh(new T.SphereGeometry(.022, 8, 6), lichtM, g); g.licht.position.set(.3, .37, .18); funde.push(g); });
-      beschrifte();
+      regale(); beschrifte();
+    }
+    // Waffenkammer der eigenen Basis: Was noch da ist, hängt an der Wand oder liegt auf der Werkbank
+    let regalStand = '';
+    function regale() {
+      const l = a.basis && a.basis.lager, s = l ? JSON.stringify(l) + umriss : ''; if (s === regalStand) return; regalStand = s; while (regal.length) { const x = regal.pop(); if (x.parent) x.parent.remove(x); } if (!l) return;
+      const g = raeume['b-waffen'].innen, lege = art => { const w = DINGE[art].platz === 'waffe', m = mesh(O[(w ? 'w_' : 'g_') + art], [stoffe[2], stoffe[2]], g, true); regal.push(m); return m; }, eigen = l.filter(x => x.eigen), grund = l.filter(x => !x.eigen);
+      grund.filter(x => DINGE[x.art].platz === 'waffe').forEach((x, i) => { for (let k = 0; k < x.rest; k++) { const m = lege(x.art); m.scale.setScalar({ bolzen: 1.9, flammen: 1.35 }[x.art] || 1.2); m.rotation.set(-.35, Math.PI / 2, 0, 'YXZ'); m.position.set(-1.75 + i * 1.4, 1.2 - k * .3, -1.56); } });
+      grund.filter(x => DINGE[x.art].platz === 'geraet').forEach((x, i) => { for (let k = 0; k < x.rest; k++) { const m = lege(x.art); m.scale.setScalar(x.art === 'platte' ? .7 : 1); m.rotation.set(x.art === 'platte' ? -.3 : 0, k * .4 - .3, 0); m.position.set(-1.85 + i * .84 + k * .23, x.art === 'platte' ? .75 : .74, -1.36 + (k % 2) * .1); } });
+      eigen.forEach((x, i) => { if (!x.rest) return; const w = DINGE[x.art].platz === 'waffe', m = lege(x.art); m.scale.setScalar(.9); m.rotation.set(0, w ? 1.3 : .4, 0); m.position.set(2.0, w ? .72 : .74, -1.42 + i * .16); });
     }
     function beschrifte() {
       Object.values(schild).forEach(d => { d.da = false; });
-      if (a.phase !== 'lobby') K.raeume.forEach(r => { const q = raeume[r.id]; const ziel = a.ziele.includes(r.id); if (!q.offen && !ziel) return; const d = a.defekte[r.id], s = dasSchild('r' + r.id, 'ort'); s.da = true; s.ziel = ziel; s.ort = q.offen ? [mx(r) - 3, 2.95, mz(r) - 2.4] : [mx(r) - 1.2, 1.6, mz(r)]; const h = `<b class="${q.offen ? '' : 'zu'}">${r.name}</b>${d && q.offen ? `<i class="d">${DEFEKTE[d.typ]}${d.rest < 2 ? ', halb' : ''}</i>` : ''}${ziel ? '<i class="z">Ziel</i>' : ''}${a.funde[r.id] ? `<i class="f">${symbol(a.funde[r.id].art)}</i>` : ''}${q.laerm ? `<i class="l">Lärm ${q.laerm}</i>` : ''}`; if (s._h !== h) s.innerHTML = s._h = h; });
+      const bord = a.karte.start === 'b-messe';   // auf dem eigenen Schiff sind auch die verschlossenen Räume beschriftet
+      K.raeume.forEach(r => { const q = raeume[r.id]; const ziel = a.ziele.includes(r.id); if (!q.offen && !ziel && !bord) return; const d = a.defekte[r.id], s = dasSchild('r' + r.id, 'ort'); s.da = true; s.ziel = ziel; s.ort = q.offen ? [mx(r) - 3, 2.95, mz(r) - 2.4] : [mx(r) - 1.2, 1.6, mz(r)]; const h = `<b class="${q.offen ? '' : 'zu'}">${r.name}</b>${bord && !q.offen ? `<i class="v">${r.id === 'b-funk' ? 'außer Betrieb' : 'verschlossen'}</i>` : ''}${d && q.offen ? `<i class="d">${DEFEKTE[d.typ]}${d.rest < 2 ? ', halb' : ''}</i>` : ''}${ziel ? '<i class="z">Ziel</i>' : ''}${a.funde[r.id] ? `<i class="f">${symbol(a.funde[r.id].art)}</i>` : ''}${q.laerm ? `<i class="l">Lärm ${q.laerm}</i>` : ''}`; if (s._h !== h) s.innerHTML = s._h = h; });
       a.marines.forEach(m => { const s = dasSchild('m' + m.id, 'wer3'); s.da = true; s.p = leute.get(m.id); s.style.setProperty('--c', SPUR[m.rolle]); if (s._h !== m.name) { s._h = m.name; s.innerHTML = esc(m.name); } });
       Object.values(schild).forEach(d => { d.style.display = d.da ? '' : 'none'; });
     }
@@ -147,7 +157,9 @@
     function kamera(dt) {
       const ziele = [], raum = (id, w = 1) => { const r = R(id); ziele.push([mx(r), mz(r), w]); }, da = a.marines.filter(m => !m.ko); let nah = 0, links = 0;
       const akt = a.wurf ? a.marines.find(m => m.id === a.wurf.id) : a.treffer ? a.marines.find(m => m.id === a.treffer.id) : null;
-      if (a.phase === 'lobby' || a.phase === 'mission') { raum(a.karte.start); nah = .2; links = a.phase === 'lobby' ? -.9 : 0; }
+      if (a.phase === 'lobby') { ['b-waffen', 'b-messe', 'b-funk'].forEach(r => raum(r)); nah = .3; links = -1.6; }
+      else if (a.phase === 'mission') { raum(a.karte.start); nah = .2; }
+      else if (a.phase === 'ausruesten') { raum('b-waffen'); nah = .24; }
       else if (a.phase === 'prost' && a.prost) { raum(a.marines.find(x => x.id === a.prost.ids[0]).raum); nah = .22; links = 1.6; }
       else if (akt) { raum(akt.raum); nah = .22; links = a.wurf ? 1.6 : 0; }
       else if (a.phase === 'gegner' && a.geraeusch) { raum(a.geraeusch); nah = .1; }
@@ -191,7 +203,7 @@
       ringe.forEach(o => { o.visible = false; });
       K.raeume.forEach((r, i) => {
         const q = raeume[r.id], fl = q.typ || r.id === a.alien || (nah && belegt.has(r.id)) ? (Math.sin(zeit * 31 + i * 7) * Math.sin(zeit * 5.7 + i) > .5 ? .35 : 1) : (Math.sin(zeit * 47 + i * 3) * Math.sin(zeit * .9 + i * 5) > .96 ? .5 : 1);
-        const soll = (!q.offen ? 0 : belegt.has(r.id) ? 1 : .48) * (a.dunkel ? .07 : 1) * (still ? .6 : 1); q.hell += (soll - q.hell) * sanft(3.5, dt); const h = q.hell * fl * (belegt.has(r.id) || r.id === a.alien ? aus : 1);
+        const soll = (!q.offen ? 0 : belegt.has(r.id) ? 1 : a.karte.start === 'b-messe' ? .8 : .48) * (a.dunkel ? .07 : 1) * (still ? .6 : 1); q.hell += (soll - q.hell) * sanft(3.5, dt); const h = q.hell * fl * (belegt.has(r.id) || r.id === a.alien ? aus : 1);
         q.st.forEach(m => { m.lightMapIntensity = h * 15; m.envMapIntensity = .06 + h * .5; }); q.zu.forEach(m => { m.lightMapIntensity = h * 15; m.envMapIntensity = .06 + h * .5; }); q.lampe.color.setScalar(.03 + h * 3.4);
         // Verdeckt die Rückwand dieses Raums jemanden im Raum dahinter? Dann wird sie auf Hüfthöhe geschnitten.
         const vorn = K.raeume.some(n => n.x === r.x && n.y === r.y - 1 && (belegt.has(n.id) || n.id === a.alien || n.id === a.geraeusch)); q.schnitt.constant += ((vorn ? .62 : 3) - q.schnitt.constant) * sanft(5, dt);

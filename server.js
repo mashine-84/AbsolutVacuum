@@ -2,14 +2,17 @@
 // Fernseher: /tv · Handys: / · Regeln: public/spiel.js
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
-const { Spiel } = require('./public/spiel.js');
+const { Spiel } = require('./public/spiel.js'), ablage = require('./ablage.js');
 const PORT = Number(process.env.PORT) || 3200;   // QuizAbend nutzt 3000, Party 3100
 const ORDNER = path.join(__dirname, 'public');
 const ARTEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
 const zuschauer = new Set();
 let geplant = false;
-const spiel = new Spiel({ tempo: Number(process.env.TEMPO) || 1, beiAenderung: () => {
+// Das Bergungsschiff des Trupps überlebt jeden Neustart. Schlägt das Speichern fehl, läuft das Spiel trotzdem weiter.
+const KAMPAGNE = process.env.KAMPAGNE || path.join(__dirname, 'kampagne.json');
+const speichere = b => { try { ablage.schreiben(KAMPAGNE, JSON.stringify(b, null, 1)); } catch (e) { console.error('Das Schiff ließ sich nicht speichern:', e.message); } };
+const spiel = new Spiel({ basis: ablage.laden(KAMPAGNE), speichere, tempo: Number(process.env.TEMPO) || 1, beiAenderung: () => {
   if (geplant) return; geplant = true;             // mehrere Änderungen im selben Moment nur einmal senden
   setImmediate(() => { geplant = false; zuschauer.forEach(schicke); });
 } });

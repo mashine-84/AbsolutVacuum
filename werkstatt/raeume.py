@@ -7,13 +7,13 @@ from moebel import *
 from PIL import Image
 from scipy.ndimage import gaussian_filter as gf, median_filter
 rnd=np.random.RandomState(7);Rz=lambda a,b:a+(b-a)*rnd.rand()
-RAEUME=['lager','kuehl','maschine','brut','schleuse','gang','bar','aufzug','kranken','quartier','kern']   # Raumarten, wie ARTEN in public/spiel.js
+RAEUME=['lager','kuehl','maschine','brut','schleuse','gang','bar','aufzug','kranken','quartier','kern','messe','waffen','funk']   # Raumarten, wie ARTEN in public/schiff.js. Die letzten drei gehören zum Bergungsschiff
 # Das Schiff wird ausgewürfelt, darum hat jeder Raum rechts, links und vorn eine Öffnung. Hinten nur, wo die Mitte der Rückwand frei ist.
 # Das Spiel setzt je Öffnung einen Durchgang (gang_x, gang_z) oder ein verriegeltes Schott (schott_n, schott_e, schott_s) ein.
-HINTEN={'lager','maschine','brut','gang','aufzug','kranken','quartier'}   # wie hinten in ARTEN
+HINTEN={'lager','maschine','brut','gang','aufzug','kranken','quartier','messe'}   # wie hinten in ARTEN
 # Lampen je Raum: Farbe, Stärke, zweite Farbe
-LICHT=dict(lager=('#ffd2a0',1.0,'#ff8a2a'),kuehl=('#bfe0ff',1.1,'#6fb4ff'),maschine=('#ffc27a',.9,'#ff5a1e'),brut=('#c8d68a',.55,'#7a9a3a'),schleuse=('#dfeaff',1.1,'#ff3a1e'),gang=('#e6e2d0',.9,'#ffb050'),bar=('#ffb060',.95,'#ff7a28'),aufzug=('#e8f0ff',1.1,'#ffb030'),kranken=('#e4fbff',1.3,'#8fe0d0'),quartier=('#ffcf98',.75,'#ff9040'),kern=('#ffe0c8',.8,'#ff4a20'))
-ROHR='#5b3a22';WARN='#a8791c';W,D=2.6,1.95
+LICHT=dict(lager=('#ffd2a0',1.0,'#ff8a2a'),kuehl=('#bfe0ff',1.1,'#6fb4ff'),maschine=('#ffc27a',.9,'#ff5a1e'),brut=('#c8d68a',.55,'#7a9a3a'),schleuse=('#dfeaff',1.1,'#ff3a1e'),gang=('#e6e2d0',.9,'#ffb050'),bar=('#ffb060',.95,'#ff7a28'),aufzug=('#e8f0ff',1.1,'#ffb030'),kranken=('#e4fbff',1.3,'#8fe0d0'),quartier=('#ffcf98',.75,'#ff9040'),kern=('#ffe0c8',.8,'#ff4a20'),messe=('#ffd6a6',1.0,'#ff9a40'),waffen=('#ffe6c4',1.0,'#ff8a30'),funk=('#bfeee0',.85,'#3fd0a0'))
+ROHR='#5b3a22';W,D=2.6,1.95
 
 # ---------- Hülle ----------
 def quer(x0,x1,y,z,r,c):return Z(x0,y,z,r,x1-x0,c,min(.012,r*.3),(0,0,-math.pi/2),n=12)
@@ -155,7 +155,7 @@ def leer():[bpy.data.objects.remove(o) for o in list(bpy.data.objects)]
 def raum(name,proben,N):
     t0=time.time();leer();rnd.seed(sum(map(ord,name)));o,li=[],[];huelle(name,o,li);o+=OBJ['kernkammer' if name=='kern' else name];st=LICHT[name][1]
     if name=='kern':o+=[(e[0],(e[1][0],e[1][1],e[1][2]-.75),*e[2:]) for e in OBJ['reaktor']];li.append(Z(0,.42,-.75,.2,1.15,'#ff6a30',.02,n=20))
-    li+=dict(bar=[B(.6,.13,-.665,2.4,.012,.012,'#ff8a30',0),B(.6,1.5,-1.86,1.5,.05,.03,'#ff6a20',0)],kuehl=[B(x,1.44,-1.5,.95,.02,.06,'#a8d4ff',0) for x in(-1.75,0,1.75)],kranken=[B(1.17,.62,-1.385,.5,.1,.02,'#8fffe0',0)],schleuse=[Z(s*1.05,1.45,-1.72,.06,.09,'#ff2a12',.02,n=12) for s in(1,-1)],aufzug=[B(0,1.4,-1.42,3.2,.03,.03,'#ffc060',0)]).get(name,[])
+    li+=dict(bar=[B(.6,.13,-.665,2.4,.012,.012,'#ff8a30',0),B(.6,1.5,-1.86,1.5,.05,.03,'#ff6a20',0)],kuehl=[B(x,1.44,-1.5,.95,.02,.06,'#a8d4ff',0) for x in(-1.75,0,1.75)],kranken=[B(1.17,.62,-1.385,.5,.1,.02,'#8fffe0',0)],schleuse=[Z(s*1.05,1.45,-1.72,.06,.09,'#ff2a12',.02,n=12) for s in(1,-1)],messe=[B(0,.645,-.78,1.44,.008,.44,'#5e3a12',0)],waffen=[B(0,1.74,-1.5,3.9,.03,.05,'#ffd9a0',0)],funk=[B(x,.64,-1.505,.48,.36,.012,c,0) for x,c in((-1.2,'#2f8f70'),(-.6,'#c07a20'),(.6,'#2f8f70'),(1.2,'#3a9a88'))]+[Z(0,.84,-1.47,.24,.012,'#2fae80',0,(math.pi/2,0,0),n=30)],aufzug=[B(0,1.4,-1.42,3.2,.03,.03,'#ffc060',0)]).get(name,[])
     M=verbinde('raum',o);L=verbinde('licht',li);bpy.ops.object.select_all(action='DESELECT');M.select_set(True);bpy.context.view_layer.objects.active=M
     M.data.uv_layers.active=M.data.uv_layers.new(name='licht');bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.0012,area_weight=0);bpy.ops.object.mode_set(mode='OBJECT')
     im=bpy.data.images.new('l',N,N,float_buffer=True,alpha=False);im.colorspace_settings.name='Non-Color'

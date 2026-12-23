@@ -1,29 +1,31 @@
 // Spielt viele Partien ohne Bildschirm durch. Prüft: Jede endet, kein Wert läuft aus dem Rahmen,
 // Geheimes landet nicht am Fernseher, niemand schenkt mehr als erlaubt nach. Aufruf: node code-pruefung/partien.js
 'use strict';
-const { Spiel, WERTE, MISSIONEN } = require('../public/spiel.js'), Schiff = require('../public/schiff.js'), { DINGE, DIENST, eignung, bild } = require('../public/ausruestung.js');
+const { Spiel, WERTE, MISSIONEN } = require('../public/spiel.js'), Schiff = require('../public/schiff.js'), { DINGE, DIENST, eignung, bild } = require('../public/ausruestung.js'), Basis = require('../public/basis.js');
 const fehler = [], benutzt = {};
 const soll = (ok, text) => { if (!ok) fehler.push(text); };
 
-function partie(n) {
+function partie(n, basis = null) {
   return new Promise(fertig => {
-    const s = new Spiel({ tempo: 0 }); let runde = 0; const ids = [], M = Object.keys(MISSIONEN), soll1 = M[n % M.length]; s.stapel = [soll1, ...M.filter(x => x !== soll1)];
+    let gespeichert = null; const s = new Spiel({ tempo: 0, basis, speichere: b => { gespeichert = JSON.parse(JSON.stringify(b)); } }), vorher = s.basis.gut; let runde = 0, geruestet = false; const ids = [], M = Object.keys(MISSIONEN), soll1 = M[n % M.length]; s.stapel = [soll1, ...M.filter(x => x !== soll1)];
     s.melde = () => {
       const tv = s.ansichtTV();
       soll(s.fass >= 0 && s.huelle >= 0, 'Fass oder Hülle unter 0');
       s.marines.forEach(m => { soll(m.glas >= 0 && m.glas <= WERTE.striche, 'Glas außerhalb 0 bis 10'); soll(m.nach <= WERTE.nachMax, 'zu viel nachgeschenkt: ' + m.nach); });
+      if (s.anBord()) soll(tv.karte.start === 'b-messe' && tv.marines.every(m => tv.entdeckt.includes(m.raum)) && !JSON.stringify(tv.karte).includes('Brutkammer'), 'Lobby zeigt nicht das eigene Schiff'); else soll(tv.karte.start === s.schiff.start, 'Mission zeigt nicht das Wrack');
+      if (s.phase === 'ausruesten') { soll(s.lager.every(l => l.rest >= 0), 'Lager unter 0'); if (!geruestet) { geruestet = true; setImmediate(() => ids.forEach(id => { const m = s.marines.find(x => x.id === id); s.botRuesten(m); s.befehl(id, { art: 'bereit', an: true }); })); } }
       if (tv.alien) soll(s.lebende().some(m => m.raum === tv.alien), 'Alien am Fernseher, obwohl niemand im Raum ist');
-      const kennt = new Set([...tv.entdeckt, ...tv.ziele]); soll(tv.karte.raeume.every(r => kennt.has(r.id) || (!r.name && !r.art)), 'Fernseher verrät unentdeckte Räume'); soll(tv.karte.kanten.every(([a, b]) => tv.entdeckt.includes(a) || tv.entdeckt.includes(b)), 'Fernseher verrät Türen');
+      const kennt = new Set([...tv.entdeckt, ...tv.ziele]); if (!s.anBord()) soll(tv.karte.raeume.every(r => kennt.has(r.id) || (!r.name && !r.art)), 'Fernseher verrät unentdeckte Räume'); soll(tv.karte.kanten.every(([a, b]) => tv.entdeckt.includes(a) || tv.entdeckt.includes(b)), 'Fernseher verrät Türen');
       s.marines.forEach(m => { const h = s.ansichtHandy(m.id), da = new Set([...h.entdeckt, ...h.ziele, ...s.nachbarn[m.raum]]); soll(h.karte.raeume.every(r => da.has(r.id) || !r.name), 'Handy verrät unentdeckte Räume'); });
       soll(Object.keys(tv.funde).every(r => tv.entdeckt.includes(r)), 'Fernseher verrät Funde');
       s.marines.forEach(m => { ['waffe', 'geraet'].forEach(p => { if (m[p]) { benutzt[m[p].art] = 1; soll(DINGE[m[p].art].platz === p, 'Gegenstand auf falschem Platz'); soll(eignung(m[p].art, m.rolle) !== 'nie', `${m.rolle} trägt ${m[p].art}`); soll(!DINGE[m[p].art].n || m[p].n > 0, 'leerer Gegenstand'); } }); const h = s.ansichtHandy(m.id); soll(Object.keys(h.funde).every(r => h.entdeckt.includes(r) || s.nachbarn[m.raum].includes(r)), 'Handy verrät Funde'); });
       soll(!('warnung' in tv) && !JSON.stringify(tv).includes('gewarnt'), 'Warnung am Fernseher');
-      if (s.phase === 'mission' && !s.wahl.fest) setImmediate(() => { if (!s.wahl) return; soll(s.wahl.karten.length === 3, 'keine drei Karten'); soll(s.wahl.chef === ids[n % ids.length], 'nicht der Captain wählt'); ids.filter(i => i !== s.wahl.chef).forEach(i => { s.befehl(i, { art: 'mission', karte: soll1 }); soll(!s.wahl || !s.wahl.fest || s.wahl.chef, 'falscher Chef'); }); s.befehl(s.wahl.chef, { art: 'mission', karte: soll1 }); });
+      if (s.phase === 'mission' && !s.wahl.fest) setImmediate(() => { if (!s.wahl) return; soll(s.wahl.karten.length === (s.basis.stufen.funk ? 4 : 3), 'falsche Zahl an Karten'); soll(s.wahl.chef === ids[n % ids.length], 'nicht der Captain wählt'); ids.filter(i => i !== s.wahl.chef).forEach(i => { s.befehl(i, { art: 'mission', karte: soll1 }); soll(!s.wahl || !s.wahl.fest || s.wahl.chef, 'falscher Chef'); }); s.befehl(s.wahl.chef, { art: 'mission', karte: soll1 }); });
       if (s.missionId === 'letzter' && s.mission && !s.stufe && !s.ende) { const d = s.dinge[0]; if (d && d.raum && !s.entdeckt.has(d.raum)) soll(!tv.dinge.length, 'Fernseher verrät den Überlebenden'); }
       if (s.phase === 'planen' && runde !== s.runde) { runde = s.runde; setImmediate(() => ids.forEach(id => { const m = s.marines.find(x => x.id === id); if (!m.ko) s.befehl(id, { art: 'plan', plan: s.botPlan(m), fertig: true }); })); }
       if (s.wurf && ids.includes(s.wurf.id)) setImmediate(() => { if (!s.wurf) return; if (!s.wurf.wert) s.befehl(s.wurf.id, { art: 'wuerfeln' }); else if (s.wurf.frage && !s.wurf.antwort) s.befehl(s.wurf.id, { art: n % 2 ? 'ueberladen' : 'lassen' }); });
       if (s.phase === 'leck') setImmediate(() => ids.forEach(id => { const m = s.marines.find(x => x.id === id); if (m && m.echt !== m.glas) s.befehl(id, { art: 'dicht' }); }));
-      if (s.phase === 'ende') { s.melde = () => {}; fertig({ mission: soll1, ende: s.ende, runden: s.runde, verloren: s.marines.map(m => 10 + m.nach - m.glas), huelle: s.huelle }); }
+      if (s.phase === 'ende') { s.melde = () => {}; soll(gespeichert && gespeichert.gut === vorher + (s.ende === 'sieg' ? MISSIONEN[soll1].gefahr + 1 : 1), 'Bergegut falsch'); soll(gespeichert && gespeichert.regal.length <= gespeichert.stufen.waffen, 'Regal zu voll'); soll(JSON.stringify(Basis.pruefe(gespeichert)) === JSON.stringify(gespeichert), 'Speicherstand nicht lesbar'); fertig({ mission: soll1, ende: s.ende, runden: s.runde, verloren: s.marines.map(m => 10 + m.nach - m.glas), huelle: s.huelle }); }
     };
     for (let i = 0; i <= Math.floor(n / M.length) % 5; i++) ids.push(s.befehl(null, { art: 'beitreten', name: 'T' + i, rolle: ['techniker', 'funker', 'schuetze', 'sanitaeter', 'panzer'][i] }).id);
     // Das Amt wandert: nur der Captain darf es abgeben, und es hängt an keiner Klasse

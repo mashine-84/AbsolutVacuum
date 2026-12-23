@@ -2,7 +2,7 @@
 // sende({ art, … }) schickt einen Befehl und liefert ein Versprechen mit { id } oder { fehler }.
 (function (root) {
   'use strict';
-  const { ROLLEN, DEFEKTE } = root.Spiel, { DINGE, DIENST, eignung, bild } = root.Ausruestung;
+  const { ROLLEN, DEFEKTE } = root.Spiel, { DINGE, DIENST, eignung, bild } = root.Ausruestung, { RAEUME: AUSBAU, naechste } = root.Basis;
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const TATEN = { angreifen: 'Angreifen', reparieren: 'Reparieren', nachtanken: 'Nachtanken', sammeln: 'Sammeln', retten: 'Retten', prost: 'Prost-Angriff', befehl: 'Befehl', schutz: 'Schutz', heilen: 'Versorgen', fernschuss: 'Fernschuss', granate: 'Lärmgranate', tank: 'Ersatztank' };
   // Eine Missionskarte, gleich für Fernseher und Handy (Text steht in public/spiel.js)
@@ -89,6 +89,25 @@
         <button class="haupt" data-tu="fertig">${fertig ? 'Doch ändern' : plan.length < n ? 'Fertig, Rest auslassen' : 'Fertig'}</button></div>`;
     }
 
+    // ---------- Die Basis: ausbauen und vor der Mission ausrüsten ----------
+    let sicher = false;
+    function basis(m) {
+      const b = a.basis, chef = a.captain === m.id;
+      const raum = r => { const st = b.stufen[r], alle = AUSBAU[r].stufen, n = naechste(b, r);
+        return `<div class="tafel"><h3>${AUSBAU[r].name}<em>${st ? `Stufe ${st} von ${alle.length - 1}` : r === 'waffen' ? 'Grundausstattung' : 'Außer Betrieb'}</em></h3>${alle.slice(0, st + 1).filter((s, i) => i || r === 'waffen').map(s => `<p>${s.kurz}</p>`).join('')}${n ? `<p class="dann"><b>Nächste Stufe</b>${n.kurz}</p>` : ''}</div>${n ? chef ? `<button class="haupt" data-ausbau="${r}" ${n.kosten > b.gut ? 'disabled' : ''}>${n.kosten > b.gut ? `Kostet ${n.kosten} Bergegut` : `Ausbauen, ${n.kosten} Bergegut`}</button>` : `<div class="tafel hinweis">Kostet ${n.kosten} Bergegut.</div>` : ''}`; };
+      const plaetze = b.stufen.waffen;
+      return `<div class="inhalt breit"><div class="rollt"><div class="tafel"><h2>Die ${b.name}</h2><p class="hinweis" style="margin-top:6px">Bergegut: ${b.gut}. ${b.missionen ? `${b.siege} von ${b.missionen} Aufträgen erfüllt.` : 'Bergegut gibt es für jeden Auftrag, auch für verlorene.'}${chef ? '' : ' Ausbauen kann der Captain.'}</p></div>${Object.keys(AUSBAU).map(raum).join('')}
+        ${plaetze ? `<div class="tafel"><h3>Regal<em>${b.regal.length} von ${plaetze}</em></h3>${b.regal.length ? b.regal.map(x => `<div class="regal">${bild(x)}<span>${DINGE[x].name}</span>${chef ? `<button data-weg="${x}">Aussortieren</button>` : ''}</div>`).join('') : '<p>Was ihr bei einem Sieg vom Wrack mitbringt, bleibt hier.</p>'}</div>` : ''}
+        <div class="tafel hinweis">Werkstatt, Krankenstation und Trainingsraum sind noch verschlossen.</div>
+        ${chef && b.missionen ? `<button class="neben klein" data-tu="neuekampagne">${sicher ? 'Wirklich? Alles beginnt von vorn' : 'Neue Kampagne beginnen'}</button>` : ''}</div><button class="neben" data-tu="zurueck">Zurück</button></div>`;
+    }
+    function ausruesten(m) {
+      const l = a.basis.lager || [], teil = p => l.filter(x => DINGE[x.art].platz === p);
+      if (m.fertig) { const w = a.marines.filter(x => !x.fertig).map(x => esc(x.name)); return `<div class="inhalt">${ichZeile(m, 'bereit')}${ruestzeile(m)}<div class="luft"></div><div class="tafel"><h2>${w.length ? 'Warte auf ' + w.join(', ') : 'Alle bereit'}</h2></div><button class="neben" data-bereit="">Doch ändern</button></div>`; }
+      const reihe = (p, x) => { const an = x ? m[p] && m[p].lager === x.id : !m[p], e = x ? eignung(x.art, m.rolle) : 'gut', leer = x && !x.rest && !an;
+        return `<button class="stueck ${an ? 'an' : ''}" data-ruest="${p}" data-ding="${x ? x.id : ''}" ${e === 'nie' || leer ? 'disabled' : ''}>${x ? bild(x.art) : p === 'waffe' ? bild(m.rolle) : '<svg class="ding"></svg>'}<span><b>${x ? DINGE[x.art].name : p === 'waffe' ? DIENST[m.rolle] : 'Kein Gerät'}</b>${!x ? p === 'waffe' ? 'Deine Dienstwaffe' : 'Platz frei lassen für einen Fund' : e === 'nie' ? `Nichts für ${ROLLEN[m.rolle].name}` : DINGE[x.art].kurz}${e === 'malus' ? `<i>Malus: ${DINGE[x.art].malusText}</i>` : ''}</span>${x ? `<em>${x.eigen ? 'Regal' : x.rest + ' da'}</em>` : ''}</button>`; };
+      return `<div class="inhalt breit"><div class="tafel"><h2>Ausrüsten</h2><p class="hinweis" style="margin-top:4px">${a.mission ? a.mission.name + '. ' : ''}Sprecht euch ab, wer was nimmt.</p></div><div class="rollt"><div class="stuecke">${reihe('geraet', null)}${teil('geraet').map(x => reihe('geraet', x)).join('')}</div><div class="stuecke">${reihe('waffe', null)}${teil('waffe').map(x => reihe('waffe', x)).join('')}</div>${teil('waffe').length ? '' : '<div class="tafel hinweis">Andere Waffen gibt es ab Waffenkammer Stufe 2 oder als Fund auf dem Wrack.</div>'}</div><button class="haupt" data-bereit="1">Bereit</button></div>`;
+    }
     const beitritt = () => form.name.trim() && form.rolle ? `Als ${esc(form.name.trim())} ${ROLLEN[form.rolle].nach} beitreten` : 'Beitreten';
     function html() {
       const m = a.ich;
@@ -99,8 +118,11 @@
           <div class="tafel rollen">${Object.entries(ROLLEN).map(([id, r]) => `<button data-rolle="${id}" class="${form.rolle === id ? 'an' : ''}" ${weg.includes(id) ? 'disabled' : ''}>${r.name} ${r.nach}<small>${r.kurz}</small></button>`).join('')}</div>
           ${form.fehler ? `<div class="tafel hinweis rot">${esc(form.fehler)}</div>` : ''}<button class="haupt" data-tu="beitreten">${beitritt()}</button></div>`;
       }
-      if (a.phase === 'lobby') return `<div class="inhalt">${ichZeile(m, ROLLEN[m.rolle].kurz)}<div class="luft"></div>
-        <div class="tafel"><h2>Glas voll?</h2><p class="hinweis" style="margin-top:8px">Zehn Striche ans Glas, bis oben einschenken. Es geht mit jedem Getränk, auch mit Wasser.</p></div>
+      if (a.phase === 'lobby' && auswahl === 'basis') return basis(m);
+      if (a.phase === 'ausruesten') return ausruesten(m);
+      if (a.phase === 'lobby') return `<div class="inhalt plant">${ichZeile(m, ROLLEN[m.rolle].kurz)}<div class="luft"></div>
+        <button class="schiffknopf" data-tu="basis"><b>Die ${a.basis.name}</b><span>Bergegut ${a.basis.gut}</span>${Object.keys(AUSBAU).some(r => { const n = naechste(a.basis, r); return n && n.kosten <= a.basis.gut; }) ? '<i>Ausbau möglich</i>' : ''}</button>
+        <div class="tafel hinweis">Zehn Striche ans Glas und voll einschenken. Es geht mit jedem Getränk, auch mit Wasser.</div>
         <div class="tafel liste">${a.marines.map(x => `<div><span>${a.captain === x.id ? 'Captain ' : ''}${esc(x.name)} ${ROLLEN[x.rolle].nach}<small>${ROLLEN[x.rolle].name}</small></span>${a.captain === m.id && x.id !== m.id ? `<button data-captain="${esc(x.id)}">Zum Captain</button>` : ''}</div>`).join('')}<p class="hinweis">Der Captain wählt den Auftrag.</p></div>
         ${a.marines.length < 3 ? `<label class="tafel haken"><input type="checkbox" data-bots ${a.bots ? 'checked' : ''}>Auf drei Marines mit Bots auffüllen</label>` : ''}
         <button class="haupt" data-tu="start">Losgehen</button><button class="neben" data-tu="verlassen">Zurück zur Auswahl</button></div>`;
@@ -110,7 +132,7 @@
         return `<div class="inhalt breit"><div class="tafel"><h2>${chef ? 'Wähle euren Auftrag' : 'Welcher Auftrag?'}</h2><p class="hinweis" style="margin-top:6px">${chef ? 'Sprecht euch ab. Du entscheidest.' : `Tippe an, wofür du bist. Captain ${esc(c.name)} ${ROLLEN[c.rolle].nach} entscheidet.`}</p></div><div class="kartenliste">${a.wahl.karten.map(k => missionskarte(k, karte === k.id ? 'gewaehlt' : '', 'button')).join('')}</div>${chef ? `<button class="haupt" data-tu="annehmen" ${karte ? '' : 'disabled'}>${karte ? 'Diesen Auftrag annehmen' : 'Erst eine Karte antippen'}</button>` : ''}</div>`;
       }
       if (a.phase === 'ansage' && a.mission) return `<div class="inhalt breit"><div class="tafel"><h2>Euer Auftrag</h2></div>${missionskarte(a.mission)}<div class="luft"></div></div>`;
-      if (a.phase === 'ende') return `<div class="inhalt"><div class="luft"></div><div class="tafel"><h1>${{ sieg: a.mission.sieg, huelle: 'Die Hülle ist weg', alleKo: 'Niemand ist mehr wach' }[a.ende]}</h1><p class="hinweis" style="margin-top:10px">Dein Glas steht bei ${m.glas}. Nachgeschenkt: ${m.nach}.</p></div><button class="haupt" data-tu="nochmal">Neue Partie</button></div>`;
+      if (a.phase === 'ende') return `<div class="inhalt"><div class="luft"></div><div class="tafel"><h1>${{ sieg: a.mission.sieg, huelle: 'Die Hülle ist weg', alleKo: 'Niemand ist mehr wach' }[a.ende]}</h1><p class="hinweis" style="margin-top:10px">Dein Glas steht bei ${m.glas}. Nachgeschenkt: ${m.nach}.</p>${a.lohn ? `<p class="hinweis" style="margin-top:8px"><b>Bergegut +${a.lohn.gut}</b>, zusammen ${a.basis.gut}.${a.lohn.mit.length ? ` Ins Regal kommt: ${a.lohn.mit.map(x => DINGE[x].name).join(', ')}.` : ''}</p>` : ''}</div><button class="haupt" data-tu="nochmal">Zurück zum Schiff</button></div>`;
       if (a.phase === 'leck' && m.echt !== m.glas) {
         const leck = m.glas < m.echt;
         return `<div class="inhalt"><div class="tafel"><h1>${!leck ? 'Nachschenken' : m.glas ? 'Leck' : 'Austrinken'}</h1><p class="hinweis" style="margin-top:8px;font-size:18px">${leck ? 'Trink bis Strich' : 'Schenk nach bis Strich'}</p><div class="riesig" style="margin-top:14px">${m.glas}</div></div><div class="luft"></div>
@@ -138,7 +160,7 @@
     function zeige(neu) {
       const war = a; a = neu; karteHier = root.Schiff.lies(a.karte);
       if (a.phase === 'planen' && a.runde !== runde) { runde = a.runde; offen = false; plan = []; fertig = false; auswahl = null; vibriere(40); }
-      if (a.phase === 'lobby') { runde = -1; karte = null; }
+      if (a.phase === 'lobby') { runde = -1; karte = null; if (!war || war.phase !== 'lobby') auswahl = null; }
       const m = a.ich;
       if (m) {
         if (letztesGlas !== null && m.glas < letztesGlas && a.phase !== 'lobby') { vibriere([200, 80, 300]); zisch(); const r = $('.rotlicht'); r.classList.remove('an'); r.getBoundingClientRect(); r.classList.add('an'); }
@@ -158,7 +180,10 @@
     async function tu(was) {
       if (was === 'beitreten') { const r = await sende({ art: 'beitreten', name: form.name, rolle: form.rolle }); form.fehler = r && r.fehler || ''; male(); return; }
       if (was === 'fertig') { fertig = !fertig; schicke(); male(); return; }
-      if (was === 'zurueck') { auswahl = null; male(); return; }
+      if (was === 'zurueck') { auswahl = null; sicher = false; male(); return; }
+      if (was === 'basis') { auswahl = 'basis'; sicher = false; male(); return; }
+      if (was === 'neuekampagne' && !sicher) { sicher = true; male(); return; }
+      sicher = false;
       if (was === 'ruest') { auswahl = 'ruest'; male(); return; }
       if (was === 'nehmen') { const ort = planRaum(plan.length); plan.push({ art: 'sammeln', ort, ding: a.funde[ort].art }); auswahl = null; schicke(); male(); return; }
       if (was === 'auftrag') { offen = !offen; male(); return; }
@@ -169,6 +194,10 @@
     flaeche.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; vibriere(12);
       if (d.karte) { karte = d.karte; if (a.wahl && a.phase === 'mission') sende({ art: 'stimme', karte }); male(); }
+      else if (d.ausbau) sende({ art: 'ausbauen', raum: d.ausbau });
+      else if (d.weg) sende({ art: 'aussortieren', ding: d.weg });
+      else if (d.ruest) sende({ art: 'ruesten', platz: d.ruest, ding: d.ding });
+      else if ('bereit' in d) sende({ art: 'bereit', an: !!d.bereit });
       else if (d.captain) sende({ art: 'captain', an: d.captain });
       else if (d.rolle) { form.rolle = d.rolle; male(); }
       else if (d.geh) { plan.push({ art: 'bewegen', ziel: d.geh }); schicke(); male(); }
