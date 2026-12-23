@@ -16,7 +16,7 @@ Ohne Handys: `http://localhost:3200/demo` zeigt Fernseher und ein Handy auf eine
 - 1 bis 5 Spieler, Bots füllen auf Wunsch auf drei Marines auf
 - Ein Deck, das **jede Partie neu ausgewürfelt** wird (10 bis 12 Räume aus 11 Raumarten, `public/schiff.js`), und **6 Missionen**: drei Karten werden gezogen, der Captain wählt, die anderen stimmen ab
 - Techniker, Schütze, Sanitäter, Panzer, Funker. Captain ist ein Amt: Es liegt beim Ersten und lässt sich in der Lobby abgeben
-- **Das Bergungsschiff als Lobby:** Bergegut für Missionen, Waffenkammer und Funkraum ausbauen, Startloot vor der Mission. Der Stand liegt in `kampagne.json` und übersteht einen Neustart (in der Vorschau merkt ihn sich der Browser)
+- **Das Bergungsschiff als Lobby:** Bergegut für Missionen, fünf Räume ausbauen, Startloot und eine von je drei Fähigkeiten vor der Mission wählen. Der Stand liegt in `kampagne.json` und übersteht einen Neustart (in der Vorschau merkt ihn sich der Browser)
 - **Ausrüstung:** drei Waffen und fünf Geräte liegen auf dem Schiff. Je nach Klasse ohne Malus, mit Malus oder gar nicht tragbar. Zu sehen an der Figur, am Fernseher und am Handy
 - Glas am Handy, Leck, Nachschenken, Fass, Hülle, K.o. und Rettung
 - Lärm, das Alien, Prost-Angriff, Überladen, die geheime Warnung am Handy
@@ -24,7 +24,7 @@ Ohne Handys: `http://localhost:3200/demo` zeigt Fernseher und ein Handy auf eine
 - Bordcomputer als Text, Geräusche aus dem Browser
 
 ## Was noch fehlt
-Werkstatt, Krankenstation und Trainingsraum auf dem eigenen Schiff, Späher, Fähigkeiten, Notschott, Feuer, Schwerkraft aus, die Deck-Stufen, mehrere Decks hintereinander, der Endkampf, „Abgießen“, „Nachmessen“, Philips Hue, Wiederaufnahme nach einem Neustart.
+Späher, Notschott, Feuer, Schwerkraft aus, die Deck-Stufen, mehrere Decks hintereinander, der Endkampf, „Abgießen“, „Nachmessen“, Philips Hue, Wiederaufnahme nach einem Neustart.
 
 Das Alien hat die Werte von Deck 2 (2 Schaden, 2 Räume pro Runde), damit an einem einzigen Deck etwas passiert.
 
@@ -34,6 +34,7 @@ Das Alien hat die Werte von Deck 2 (2 Schaden, 2 Räume pro Runde), damit an ein
 | `public/spiel.js` | Alle Regeln, ohne Netzwerk und Bildschirm. Zahlen in `WERTE`, Missionen in `MISSIONEN`, Sätze in `SPRUECHE` |
 | `public/schiff.js` | Würfelt das Schiff aus |
 | `public/basis.js` | Das eigene Schiff: Grundriss, Ausbaustufen, Kosten, Startloot |
+| `public/faehigkeiten.js` | Die 15 Fähigkeiten: Texte und Reihenfolge je Klasse |
 | `ablage.js` | Speichert `kampagne.json` sicher, aus QuizAbend übernommen (Test: `node code-pruefung/ablage.js`) |
 | `public/ausruestung.js` | Tabelle der Gegenstände: Wirkung, Klassen, Symbole |
 | `public/tv.js`, `public/handy.js` | Bild und Ton je Gerät, `public/stil.css` für beide |

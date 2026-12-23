@@ -9,7 +9,7 @@
   const mx = r => (r.x - 1.5) * PX, mz = r => (r.y - 1) * PZ;
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), klemm = (v, a, b) => Math.max(a, Math.min(b, v)), sanft = (d, t) => 1 - Math.exp(-d * t), zf = (n = 1) => (Math.random() - .5) * 2 * n;
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const LICHT = { lager: '#ffcf98', kuehl: '#b5d8ff', maschine: '#ffb870', brut: '#c2cf86', schleuse: '#d4e2ff', gang: '#e6ddc4', bar: '#ffa858', aufzug: '#dfeaff', kranken: '#d8f6ff', quartier: '#ffc68c', kern: '#ff9a68', messe: '#ffd6a6', waffen: '#ffe6c4', funk: '#bfeee0' };
+  const LICHT = { lager: '#ffcf98', kuehl: '#b5d8ff', maschine: '#ffb870', brut: '#c2cf86', schleuse: '#d4e2ff', gang: '#e6ddc4', bar: '#ffa858', aufzug: '#dfeaff', kranken: '#d8f6ff', quartier: '#ffc68c', kern: '#ff9a68', messe: '#ffd6a6', waffen: '#ffe6c4', funk: '#bfeee0', werkstatt: '#ffdcae', training: '#e6ecf2' };
 
   function lies(buf) {                                     // Netze aus werkstatt/raeume.py
     const n = new DataView(buf).getUint32(0, true), kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = {}, c = new T.Color();
@@ -147,7 +147,7 @@
     function beschrifte() {
       Object.values(schild).forEach(d => { d.da = false; });
       const bord = a.karte.start === 'b-messe';   // auf dem eigenen Schiff sind auch die verschlossenen Räume beschriftet
-      K.raeume.forEach(r => { const q = raeume[r.id]; const ziel = a.ziele.includes(r.id); if (!q.offen && !ziel && !bord) return; const d = a.defekte[r.id], s = dasSchild('r' + r.id, 'ort'); s.da = true; s.ziel = ziel; s.ort = q.offen ? [mx(r) - 3, 2.95, mz(r) - 2.4] : [mx(r) - 1.2, 1.6, mz(r)]; const h = `<b class="${q.offen ? '' : 'zu'}">${r.name}</b>${bord && !q.offen ? `<i class="v">${r.id === 'b-funk' ? 'außer Betrieb' : 'verschlossen'}</i>` : ''}${d && q.offen ? `<i class="d">${DEFEKTE[d.typ]}${d.rest < 2 ? ', halb' : ''}</i>` : ''}${ziel ? '<i class="z">Ziel</i>' : ''}${a.funde[r.id] ? `<i class="f">${symbol(a.funde[r.id].art)}</i>` : ''}${q.laerm ? `<i class="l">Lärm ${q.laerm}</i>` : ''}`; if (s._h !== h) s.innerHTML = s._h = h; });
+      K.raeume.forEach(r => { const q = raeume[r.id]; const ziel = a.ziele.includes(r.id); if (!q.offen && !ziel && !bord) return; const d = a.defekte[r.id], s = dasSchild('r' + r.id, 'ort'); s.da = true; s.ziel = ziel; s.ort = q.offen ? [mx(r) - 3, 2.95, mz(r) - 2.4] : [mx(r) - 1.2, 1.6, mz(r)]; const h = `<b class="${q.offen ? '' : 'zu'}">${r.name}</b>${bord && !q.offen ? `<i class="v">außer Betrieb</i>` : ''}${d && q.offen ? `<i class="d">${DEFEKTE[d.typ]}${d.rest < 2 ? ', halb' : ''}</i>` : ''}${ziel ? '<i class="z">Ziel</i>' : ''}${a.funde[r.id] ? `<i class="f">${symbol(a.funde[r.id].art)}</i>` : ''}${q.laerm ? `<i class="l">Lärm ${q.laerm}</i>` : ''}`; if (s._h !== h) s.innerHTML = s._h = h; });
       a.marines.forEach(m => { const s = dasSchild('m' + m.id, 'wer3'); s.da = true; s.p = leute.get(m.id); s.style.setProperty('--c', SPUR[m.rolle]); if (s._h !== m.name) { s._h = m.name; s.innerHTML = esc(m.name); } });
       Object.values(schild).forEach(d => { d.style.display = d.da ? '' : 'none'; });
     }

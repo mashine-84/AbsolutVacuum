@@ -7,12 +7,12 @@ from moebel import *
 from PIL import Image
 from scipy.ndimage import gaussian_filter as gf, median_filter
 rnd=np.random.RandomState(7);Rz=lambda a,b:a+(b-a)*rnd.rand()
-RAEUME=['lager','kuehl','maschine','brut','schleuse','gang','bar','aufzug','kranken','quartier','kern','messe','waffen','funk']   # Raumarten, wie ARTEN in public/schiff.js. Die letzten drei gehören zum Bergungsschiff
+RAEUME=['lager','kuehl','maschine','brut','schleuse','gang','bar','aufzug','kranken','quartier','kern','messe','waffen','funk','werkstatt','training']   # Raumarten, wie ARTEN in public/schiff.js. Die letzten fünf gehören zum Bergungsschiff
 # Das Schiff wird ausgewürfelt, darum hat jeder Raum rechts, links und vorn eine Öffnung. Hinten nur, wo die Mitte der Rückwand frei ist.
 # Das Spiel setzt je Öffnung einen Durchgang (gang_x, gang_z) oder ein verriegeltes Schott (schott_n, schott_e, schott_s) ein.
 HINTEN={'lager','maschine','brut','gang','aufzug','kranken','quartier','messe'}   # wie hinten in ARTEN
 # Lampen je Raum: Farbe, Stärke, zweite Farbe
-LICHT=dict(lager=('#ffd2a0',1.0,'#ff8a2a'),kuehl=('#bfe0ff',1.1,'#6fb4ff'),maschine=('#ffc27a',.9,'#ff5a1e'),brut=('#c8d68a',.55,'#7a9a3a'),schleuse=('#dfeaff',1.1,'#ff3a1e'),gang=('#e6e2d0',.9,'#ffb050'),bar=('#ffb060',.95,'#ff7a28'),aufzug=('#e8f0ff',1.1,'#ffb030'),kranken=('#e4fbff',1.3,'#8fe0d0'),quartier=('#ffcf98',.75,'#ff9040'),kern=('#ffe0c8',.8,'#ff4a20'),messe=('#ffd6a6',1.0,'#ff9a40'),waffen=('#ffe6c4',1.0,'#ff8a30'),funk=('#bfeee0',.85,'#3fd0a0'))
+LICHT=dict(lager=('#ffd2a0',1.0,'#ff8a2a'),kuehl=('#bfe0ff',1.1,'#6fb4ff'),maschine=('#ffc27a',.9,'#ff5a1e'),brut=('#c8d68a',.55,'#7a9a3a'),schleuse=('#dfeaff',1.1,'#ff3a1e'),gang=('#e6e2d0',.9,'#ffb050'),bar=('#ffb060',.95,'#ff7a28'),aufzug=('#e8f0ff',1.1,'#ffb030'),kranken=('#e4fbff',1.3,'#8fe0d0'),quartier=('#ffcf98',.75,'#ff9040'),kern=('#ffe0c8',.8,'#ff4a20'),messe=('#ffd6a6',1.0,'#ff9a40'),waffen=('#ffe6c4',1.0,'#ff8a30'),funk=('#bfeee0',.85,'#3fd0a0'),werkstatt=('#ffdcae',1.05,'#ff8a2a'),training=('#e6ecf2',1.0,'#ff6a3a'))
 ROHR='#5b3a22';W,D=2.6,1.95
 
 # ---------- Hülle ----------

@@ -12,7 +12,7 @@
     schleuse: { namen: ['Schleuse'] }, aufzug: { namen: ['Aufzug'], hinten: true }, kern: { namen: ['Kernkammer'] }, brut: { namen: ['Brutkammer'], hinten: true },
     gang: { namen: ['Hauptgang', 'Seitengang', 'Wartungsgang'], hinten: true }, lager: { namen: ['Lager', 'Frachtraum'], hinten: true }, kuehl: { namen: ['Kühlraum', 'Gefrierkammer'] },
     maschine: { namen: ['Maschinenraum', 'Pumpenraum'], hinten: true }, bar: { namen: ['Bordbar'] }, kranken: { namen: ['Krankenstation', 'Labor'], hinten: true }, quartier: { namen: ['Quartiere', 'Kajüten'], hinten: true },
-    messe: { basis: true, hinten: true }, waffen: { basis: true }, funk: { basis: true },   // nur auf dem Bergungsschiff, siehe public/basis.js
+    messe: { basis: true, hinten: true }, waffen: { basis: true }, funk: { basis: true }, werkstatt: { basis: true }, training: { basis: true },   // nur auf dem Bergungsschiff, siehe public/basis.js
   };
   const IMMER = ['schleuse', 'aufzug', 'kern', 'brut', 'gang'];
   const GROESSE = { min: 10, max: 12, breit: 4, hoch: 4 };

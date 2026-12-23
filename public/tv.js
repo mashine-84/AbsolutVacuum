@@ -28,6 +28,8 @@
   MOEBEL.messe = `<path d="M62 58h76v34H62z" ${h}/><path d="M62 58h76v34H62z" ${k}/><path d="M70 65h60v20H70z" fill="#a8620c"/>` + [12, 30, 48, 140, 158, 176].map(x => `<rect x="${x}" y="36" width="14" height="14" ${h}/>`).join('');
   MOEBEL.waffen = `<path d="M12 38h176v16H12z" ${h}/><path d="M20 46h36M70 46h36M120 46h36" stroke="#93b8a8" stroke-width="4"/><rect x="12" y="88" width="26" height="24" ${h}/>`;
   MOEBEL.funk = `<path d="M20 38h160v18H20z" ${h}/>` + [30, 58, 122, 150].map(x => `<rect x="${x}" y="41" width="20" height="12" fill="#3d8a6f"/>`).join('') + `<circle cx="100" cy="47" r="8" ${k}/><circle cx="100" cy="86" r="9" ${h}/>`;
+  MOEBEL.werkstatt = `<path d="M12 38h96v18H12z" ${h}/><path d="M20 44h12M40 44h12M60 44h12M80 44h12" stroke="#93b8a8" stroke-width="4"/><path d="M136 40h48v34h-48z" ${h}/><circle cx="152" cy="57" r="9" ${k}/><circle cx="170" cy="57" r="6" ${k}/>`;
+  MOEBEL.training = `<path d="M18 40h16v34H18zM8 48h36" ${h}/><path d="M8 48h36" stroke="#93b8a8" stroke-width="4"/>` + [100, 134, 168].map(x => `<circle cx="${x}" cy="50" r="11" ${k}/><circle cx="${x}" cy="50" r="4" fill="#a8620c"/>`).join('') + `<path d="M88 74h92" ${k}/>`;
   const zacken = 'M8 0H192L200 8V118L192 126H8L0 118V8Z';
 
   function marineSvg(m) {

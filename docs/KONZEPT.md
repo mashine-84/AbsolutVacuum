@@ -51,7 +51,7 @@ Jedes Glas hat 10 Striche, jeder Strich ist ein Lebenspunkt. Bei 0,3 Litern sind
 
 - **Schaden:** Das Handy vibriert und zeigt dein Glas mit dem neuen Stand: „Leck! Trink bis Strich 6.“ Du trinkst und tippst auf „Dicht“.
 - **Heilung:** Ihr teilt euch das **Fass**, einen gemeinsamen Vorrat von 5 Strichen pro Spieler. Der Fernseher zeigt, wie viel noch da ist. Wer nachtankt, schenkt bis zu 2 Striche aus der eigenen Flasche nach.
-- **K.o.:** Glas leer, Anzug aus. Du scheidest nicht aus, sondern öffnest oder schließt per Funk jede Runde eine Schiffstür, bis dich jemand rettet. Die Rettung kostet 3 Striche aus dem Fass, und genau so weit füllst du auf.
+- **K.o.:** Glas leer, Anzug aus. Du scheidest nicht aus, sondern öffnest oder schließt per Funk jede Runde eine Schiffstür, bis dich jemand rettet. Die Rettung kostet 3 Striche aus dem Fass, und genau so weit füllst du auf. Mit [Krankenstation](#ausbau) wird sie billiger.
 
 Das Fass ist der Kern der Zusammenarbeit: Jeder Strich für dich fehlt später jemand anderem.
 
@@ -160,16 +160,16 @@ Jede Figur hat einen festen **Nachnamen**, eine ganz leicht verfremdete Spirituo
 
 ### Fähigkeiten: Stärker werden
 
-Nach Deck 1 und nach Deck 2 wählt jeder in der Kantine eine neue Fähigkeit. Nach Deck 1 stehen A und B zur Wahl, nach Deck 2 die übrig gebliebene und C. Der Haken: Auf jedem neuen Deck ist auch das Alien gewachsen.
+Der **Trainingsraum** auf dem eigenen Schiff schaltet Fähigkeiten frei. Jeder wählt sie vor jeder Mission beim Ausrüsten neu, erst A oder B, später auch C und dann zwei auf einmal.
 
 | Klasse | A | B | C |
 | --- | --- | --- | --- |
-| Funker | **Funkbefehl:** Die Zusatzaktion reicht in den Nachbarraum | **Funkstille:** Einmal pro Deck macht ein Raum eine Runde lang keinen Lärm | **Letzter Befehl:** Die Zusatzaktion geht auch, wenn er K.o. ist |
-| Sanitäter | **Langer Schlauch:** Heilt auch in den Nachbarraum | **Notfallset:** Eine Rettung kostet das Fass 2 statt 3 Striche | **Verteilen:** Die 2 Striche gehen auf Wunsch an zwei Personen |
-| Panzer | **Dicke Platte:** Der erste Treffer auf jedem Deck macht keinen Schaden | **Standfest:** Abgefangene Treffer machen 1 Schaden weniger | **Rammen:** Schiebt das Alien in einen Nachbarraum |
-| Schütze | **Schalldämpfer:** Angriffe machen 1 Lärm weniger | **Zielfernrohr:** Trifft schon ab 3 | **Nachsetzen:** Der zweite Treffer in derselben Runde macht 1 Schaden mehr |
-| Techniker | **Leise Hände:** Reparieren macht keinen Lärm | **Fernwartung:** Repariert auch im Nachbarraum | **Schott dicht:** Verriegelt nach einer Reparatur eine Tür für 1 Runde |
-| Späher | **Ortung:** Sieht am Handy immer, wo das Alien ist | **Klopfzeichen:** Macht 3 Lärm in einem Raum bis 2 Räume entfernt | **Leichtfüßig:** Bewegt sich 2 Räume pro Aktion |
+| Funker | **Funkbefehl:** Die Zusatzaktion reicht in den Nachbarraum | **Funkstille:** Einmal pro Mission zählt im eigenen Raum eine Runde lang kein Lärm | **Letzter Befehl:** Auch k.o. gibt er jemandem die Zusatzaktion, egal wo |
+| Sanitäter | **Langer Schlauch:** Heilt auch in den Nachbarraum | **Notfallset:** Eine Rettung durch ihn kostet das Fass 1 weniger | **Verteilen:** Zwei Personen bekommen je 1 Strich |
+| Panzer | **Dicke Platte:** Der erste Treffer jeder Mission macht keinen Schaden | **Standfest:** Mit Schutz abgefangene Treffer machen 1 Schaden weniger | **Rammen:** Zweimal pro Mission schiebt er das Alien in einen Nachbarraum, dort bleibt es diese Runde |
+| Schütze | **Schalldämpfer:** Angriffe machen 1 Lärm weniger | **Zielfernrohr:** Trifft ab einer Zahl weniger | **Nachsetzen:** Der zweite Treffer in derselben Runde macht 1 Schaden mehr |
+| Techniker | **Leise Hände:** Reparieren macht keinen Lärm | **Fernwartung:** Repariert auch im Nachbarraum | **Schott dicht:** Nach seiner Reparatur kommt das Alien bis zur nächsten Runde nicht in den Raum |
+| Späher (später) | **Ortung:** Sieht am Handy immer, wo das Alien ist | **Klopfzeichen:** Macht 3 Lärm in einem Raum bis 2 Räume entfernt | **Leichtfüßig:** Bewegt sich 2 Räume pro Aktion |
 
 ### Ausrüstung
 
@@ -279,13 +279,17 @@ Vor der Mission sucht sich jeder ein Gerät und, sobald es sie gibt, eine Waffe 
 |  | 3 | 13 | Dazu Flammenwerfer und Panzerplatte, 3 Regalplätze |
 | Funkraum | 1 | 5 | Vier statt drei Aufträge zur Wahl |
 |  | 2 | 10 | Die Räume neben der Schleuse sind beim Andocken schon bekannt |
-| Werkstatt (später) |  |  | Einmal pro Mission etwas Hülle flicken |
-| Krankenstation (später) |  |  | Die erste Rettung kostet das Fass weniger |
-| Trainingsraum (später) |  |  | Schaltet die [Fähigkeiten](#fähigkeiten-stärker-werden) frei |
+| Werkstatt | 1 | 7 | Einmal pro Mission flickt jemand mit einer Aktion 4 Hülle (1 Lärm) |
+|  | 2 | 11 | Zweimal pro Mission |
+| Krankenstation | 1 | 6 | Die erste Rettung jeder Mission kostet das Fass 1 statt 3 Striche |
+|  | 2 | 9 | Jede Rettung kostet das Fass nur 1 Strich |
+| Trainingsraum | 1 | 8 | Jeder wählt vor der Mission eine von zwei [Fähigkeiten](#fähigkeiten-stärker-werden) |
+|  | 2 | 12 | Eine dritte Fähigkeit steht zur Wahl |
+|  | 3 | 16 | Jeder nimmt zwei Fähigkeiten mit |
 
 **Regal:** Was ein Marine bei einem Sieg vom Wrack mitbringt, bleibt dort und steht bei jeder Mission einmal bereit. Ist es voll, kann der Captain etwas aussortieren.
 
-**Das Alien wächst mit:** Ab drei Ausbaustufen hält es 1 Treffer mehr aus, bis es flieht, ab fünf 2. Der Ausbau soll mehr Auswahl geben, nicht das Spiel leicht machen: In der Simulation bleibt die Siegchance über alle Stufen etwa gleich.
+**Das Alien wächst mit:** Ab 3, 5, 8 und 11 Ausbaustufen hält es jeweils 1 Treffer mehr aus, bis es flieht. Der Ausbau soll mehr Auswahl geben, nicht das Spiel leicht machen: In der Simulation bleibt die Siegchance über alle Stufen etwa gleich.
 
 ## Missionen
 
