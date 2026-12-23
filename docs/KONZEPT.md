@@ -1,6 +1,6 @@
 # Absolut Vacuum: Koop-Dungeon-Crawler fürs Wohnzimmer
 
-Stand: 22. Dezember 2026
+Stand: 23. Dezember 2026
 
 **Absolut Vacuum.** 2 bis 6 Space Marines gegen ein Alien und ein Raumschiff, das auseinanderfällt. Der Fernseher zeigt die Karte, das Handy ist die Steuerung, und das echte Glas vor dir ist deine Lebensleiste.
 
@@ -51,7 +51,7 @@ Jedes Glas hat 10 Striche, jeder Strich ist ein Lebenspunkt. Bei 0,3 Litern sind
 
 - **Schaden:** Das Handy vibriert und zeigt dein Glas mit dem neuen Stand: „Leck! Trink bis Strich 6.“ Du trinkst und tippst auf „Dicht“.
 - **Heilung:** Ihr teilt euch das **Fass**, einen gemeinsamen Vorrat von 5 Strichen pro Spieler. Der Fernseher zeigt, wie viel noch da ist. Wer nachtankt, schenkt bis zu 2 Striche aus der eigenen Flasche nach.
-- **K.o.:** Glas leer, Anzug aus. Du scheidest nicht aus, sondern öffnest oder schließt per Funk jede Runde eine Schiffstür, bis dich jemand rettet. Die Rettung kostet 3 Striche aus dem Fass, und genau so weit füllst du auf.
+- **K.o.:** Glas leer, Anzug aus. Du scheidest nicht aus, sondern öffnest oder schließt per Funk jede Runde eine Schiffstür, bis dich jemand rettet. Die Rettung kostet 3 Striche aus dem Fass, und genau so weit füllst du auf. Mit [Krankenstation](#ausbau) wird sie billiger.
 
 Das Fass ist der Kern der Zusammenarbeit: Jeder Strich für dich fehlt später jemand anderem.
 
@@ -113,7 +113,7 @@ Jeder sieht am Scanner etwas anderes. Ihr müsst also miteinander reden, statt n
 
 Pro Runde wählst du zwei: **Bewegen, Angreifen, Reparieren, Scannen, Sammeln, Nachtanken, Retten** oder die Spezialaktion deiner Rolle.
 
-Beim Angriff würfelst du einen W6. Ab 4 triffst du, bei 6 machst du doppelten Schaden.
+Beim Angriff würfelst du einen W6. Ab 4 triffst du, bei 6 machst du doppelten Schaden. Manche Waffen ändern das, siehe [Ausrüstung](#ausrüstung).
 
 ### Lärm
 
@@ -123,7 +123,7 @@ Jede Aktion macht Lärm in dem Raum, in dem sie passiert. Am Ende der Runde ist 
 | --- | --- |
 | Bewegen, Scannen, Sammeln, Nachtanken, Retten | 0 |
 | Reparieren | 1 |
-| Angreifen | 2 |
+| Angreifen | 2, je nach Waffe 1 bis 3 |
 | Prost-Angriff | 4, einmal für den ganzen Trupp |
 
 Schon beim Planen zeigt der Fernseher, wo es laut wird. So könnt ihr euch absprechen, wer das Alien anlockt und wer in Ruhe arbeitet.
@@ -139,7 +139,7 @@ Schon beim Planen zeigt der Fernseher, wo es laut wird. So könnt ihr euch abspr
 
 ### Der Captain
 
-Captain ist **keine eigene Klasse, sondern ein Amt**. Einer aus dem Trupp hat es zusätzlich zu seiner Klasse, zum Beispiel ein Techniker. Er wählt allein die Mission, sonst hat er keine Vorteile.
+Captain ist **keine eigene Klasse, sondern ein Amt**. Einer aus dem Trupp hat es zusätzlich zu seiner Klasse, zum Beispiel ein Techniker. Er wählt allein die Mission und entscheidet über den Ausbau des Schiffs. Im Einsatz hat er keine Vorteile.
 
 Wer zuerst beitritt, ist Captain. In der Lobby kann er das Amt an jemand anderen abgeben. Handy und Fernseher zeigen, wer es hat, am Fernseher mit zwei Balken vor dem Namen.
 
@@ -160,29 +160,40 @@ Jede Figur hat einen festen **Nachnamen**, eine ganz leicht verfremdete Spirituo
 
 ### Fähigkeiten: Stärker werden
 
-Nach Deck 1 und nach Deck 2 wählt jeder in der Kantine eine neue Fähigkeit. Nach Deck 1 stehen A und B zur Wahl, nach Deck 2 die übrig gebliebene und C. Der Haken: Auf jedem neuen Deck ist auch das Alien gewachsen.
+Der **Trainingsraum** auf dem eigenen Schiff schaltet Fähigkeiten frei. Jeder wählt sie vor jeder Mission beim Ausrüsten neu, erst A oder B, später auch C und dann zwei auf einmal.
 
 | Klasse | A | B | C |
 | --- | --- | --- | --- |
-| Funker | **Funkbefehl:** Die Zusatzaktion reicht in den Nachbarraum | **Funkstille:** Einmal pro Deck macht ein Raum eine Runde lang keinen Lärm | **Letzter Befehl:** Die Zusatzaktion geht auch, wenn er K.o. ist |
-| Sanitäter | **Langer Schlauch:** Heilt auch in den Nachbarraum | **Notfallset:** Eine Rettung kostet das Fass 2 statt 3 Striche | **Verteilen:** Die 2 Striche gehen auf Wunsch an zwei Personen |
-| Panzer | **Dicke Platte:** Der erste Treffer auf jedem Deck macht keinen Schaden | **Standfest:** Abgefangene Treffer machen 1 Schaden weniger | **Rammen:** Schiebt das Alien in einen Nachbarraum |
-| Schütze | **Schalldämpfer:** Angriffe machen 1 Lärm weniger | **Zielfernrohr:** Trifft schon ab 3 | **Nachsetzen:** Der zweite Treffer in derselben Runde macht 1 Schaden mehr |
-| Techniker | **Leise Hände:** Reparieren macht keinen Lärm | **Fernwartung:** Repariert auch im Nachbarraum | **Schott dicht:** Verriegelt nach einer Reparatur eine Tür für 1 Runde |
-| Späher | **Ortung:** Sieht am Handy immer, wo das Alien ist | **Klopfzeichen:** Macht 3 Lärm in einem Raum bis 2 Räume entfernt | **Leichtfüßig:** Bewegt sich 2 Räume pro Aktion |
+| Funker | **Funkbefehl:** Die Zusatzaktion reicht in den Nachbarraum | **Funkstille:** Einmal pro Mission zählt im eigenen Raum eine Runde lang kein Lärm | **Letzter Befehl:** Auch k.o. gibt er jemandem die Zusatzaktion, egal wo |
+| Sanitäter | **Langer Schlauch:** Heilt auch in den Nachbarraum | **Notfallset:** Eine Rettung durch ihn kostet das Fass 1 weniger | **Verteilen:** Zwei Personen bekommen je 1 Strich |
+| Panzer | **Dicke Platte:** Der erste Treffer jeder Mission macht keinen Schaden | **Standfest:** Mit Schutz abgefangene Treffer machen 1 Schaden weniger | **Rammen:** Zweimal pro Mission schiebt er das Alien in einen Nachbarraum, dort bleibt es diese Runde |
+| Schütze | **Schalldämpfer:** Angriffe machen 1 Lärm weniger | **Zielfernrohr:** Trifft ab einer Zahl weniger | **Nachsetzen:** Der zweite Treffer in derselben Runde macht 1 Schaden mehr |
+| Techniker | **Leise Hände:** Reparieren macht keinen Lärm | **Fernwartung:** Repariert auch im Nachbarraum | **Schott dicht:** Nach seiner Reparatur kommt das Alien bis zur nächsten Runde nicht in den Raum |
+| Späher (später) | **Ortung:** Sieht am Handy immer, wo das Alien ist | **Klopfzeichen:** Macht 3 Lärm in einem Raum bis 2 Räume entfernt | **Leichtfüßig:** Bewegt sich 2 Räume pro Aktion |
 
 ### Ausrüstung
 
-Mit „Sammeln“ zieht ihr in einem Lagerraum einen Gegenstand, einmal pro Lagerraum. Jeder hat **2 Plätze**. Tauschen geht im selben Raum und kostet keine Aktion.
+Jeder hat **2 Plätze: eine Waffe und ein Gerät**. An Bord geht jeder mit der Dienstwaffe seiner Klasse, sie trifft ab 4 und macht 2 Lärm, und mit dem [Startloot](#startloot) aus der eigenen Waffenkammer. Alles andere **liegt auf dem Schiff verteilt**, höchstens ein Gegenstand pro Raum, insgesamt zwei mehr, als ihr Marines seid. Es kommt nur vor, was jemand aus dem Trupp ohne Malus tragen kann.
 
-| Gegenstand | Wirkung |
-| --- | --- |
-| Schrotflinte | Angriffe machen 1 Schaden mehr, aber auch 1 Lärm mehr |
-| Schweißgerät | Behebt einen Defekt mit einer Aktion, zweimal nutzbar |
-| Bewegungsmelder | Warnt nur dich, wenn das Alien im Nachbarraum ist |
-| Lärmgranate | Macht 3 Lärm in einem Raum bis 2 Räume entfernt, einmal nutzbar |
-| Ersatztank | Füllt 2 Striche auf, ohne das Fass zu belasten, einmal nutzbar |
-| Notschott | Verriegelt eine Tür für 2 Runden, einmal nutzbar |
+- **Finden:** Was in einem Raum liegt, sieht man, sobald er entdeckt ist, am Handy auch nebenan. „Sammeln“ nimmt es mit. Ist der Platz belegt, bleibt das Alte dafür liegen.
+- **Weitergeben und ablegen** geht beim Planen im selben Raum und kostet keine Aktion.
+- **Zu sehen** ist die Ausrüstung an der Figur, am Fernseher unter dem Namen (rot heißt Malus) und mit allen Einzelheiten am Handy.
+
+**Die Klasse entscheidet:** ✓ ohne Malus, M mit Malus, leer gar nicht.
+
+| Gegenstand | Wirkung | Malus | Tech. | Schütze | Sani. | Panzer | Funker | Späher |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Waffen** |  |  |  |  |  |  |  |  |
+| Schrotflinte | Treffer 1 Schaden mehr, 1 Lärm mehr | Trifft erst ab 5 | M | ✓ |  | ✓ | M |  |
+| Flammenwerfer | Trifft ab 3, 1 Lärm mehr |  | ✓ |  |  | ✓ |  |  |
+| Bolzenpistole | Angreifen macht nur 1 Lärm | Trifft erst ab 5 | M | ✓ | ✓ |  | ✓ | ✓ |
+| **Geräte** |  |  |  |  |  |  |  |  |
+| Schweißgerät | Reparatur zählt doppelt und ist leise, zweimal | Nur einmal | ✓ | M |  | M | M | M |
+| Bewegungsmelder | Warnt nur dich, wenn das Alien nebenan ist | Piept, jede Runde 1 Lärm | ✓ | ✓ | M |  | ✓ | ✓ |
+| Lärmgranate | 3 Lärm in einem Raum bis 2 Räume entfernt, einmal | Nur in den Nachbarraum | M | ✓ | M | ✓ | ✓ | ✓ |
+| Ersatztank | Füllt 2 Striche auf, ohne das Fass zu belasten, einmal | Nur 1 Strich | M | M | ✓ | M | ✓ | M |
+| Panzerplatte | Ein Treffer kostet 1 Strich weniger, zweimal | Nur einmal |  | ✓ |  | ✓ | M | M |
+| Notschott (später) | Verriegelt eine Tür für 2 Runden, einmal |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ### Gegner 1: Das Alien
 
@@ -231,15 +242,58 @@ Jedes Deck wird **neu ausgewürfelt**, mit 10 bis 12 Räumen auf höchstens 4 ma
 
 Den Umriss sehen alle von Anfang an. Namen und Türen zeigt der Fernseher erst, wenn jemand den Raum betritt oder scannt. Zielräume des Auftrags stehen mit Namen auf der Karte, der Weg dorthin nicht. Am Handy sieht man zusätzlich die Räume nebenan.
 
-- **Lagerraum:** Ein Gegenstand oder 2 Striche fürs Fass, ihr entscheidet beim Sammeln
+- **Lagerraum:** 2 Striche fürs Fass, einmal je Lager
 - **Maschinenraum:** Zwei Marines halten gleichzeitig ihren Hebel, das bringt 2 Hülle zurück
 - **Schleuse:** Jeder bekommt einen Teil des Codes aufs Handy, ihr müsst ihn euch zurufen
 - **Brutkammer:** Verbrennt ihr die Eier, startet das Alien auf dem nächsten Deck 2 Runden später
 - **Alte Bordbar:** Ein Tausch mit Risiko, z. B. 2 Striche gegen eine starke Waffe
 
+## Die Basis: das Bergungsschiff „Nachsicht“
+
+Der Trupp kommt mit einem eigenen, alten Bergungsschiff, der **Nachsicht**. Es ist die Lobby: Wer beitritt, steht im Mannschaftsraum. Und es ist der Fortschritt über mehrere Abende, denn ihr baut es aus.
+
+**Ablauf vor jeder Mission:** Lobby, Auftrag wählen, in der Waffenkammer ausrüsten, andocken.
+
+### Bergegut
+
+| Ergebnis | Bergegut |
+| --- | --- |
+| Auftrag mit Gefahr 1, 2, 3 erfüllt | 2, 3, 4 |
+| Auftrag verloren | 1 |
+
+- **Der Fortschritt gehört dem Trupp**, nicht einzelnen Spielern. Wer zum ersten Mal mitspielt, ist genauso stark wie alle anderen.
+- **Trinken bringt nie Bergegut.** Es gibt es nur für Missionen.
+- Ausbauten gehen nie verloren. Ausgeben darf das Bergegut der Captain, in der Lobby am Handy. Nur er kann auch eine neue Kampagne beginnen.
+
+### Startloot
+
+Vor der Mission sucht sich jeder ein Gerät und, sobald es sie gibt, eine Waffe aus der Waffenkammer aus. Von jedem Stück reicht der Vorrat für den halben Trupp, ihr müsst euch also absprechen. Es gelten dieselben Klassenregeln wie bei [Ausrüstung](#ausrüstung). Der Vorrat ist bei jeder Mission wieder voll.
+
+### Ausbau
+
+| Raum | Stufe | Kosten | Wirkung |
+| --- | --- | --- | --- |
+| Waffenkammer | Anfang |  | Lärmgranate, Ersatztank |
+|  | 1 | 6 | Dazu Schweißgerät und Bewegungsmelder, 1 Regalplatz |
+|  | 2 | 9 | Dazu Bolzenpistole und Schrotflinte, 2 Regalplätze |
+|  | 3 | 13 | Dazu Flammenwerfer und Panzerplatte, 3 Regalplätze |
+| Funkraum | 1 | 5 | Vier statt drei Aufträge zur Wahl |
+|  | 2 | 10 | Die Räume neben der Schleuse sind beim Andocken schon bekannt |
+| Werkstatt | 1 | 7 | Einmal pro Mission flickt jemand mit einer Aktion 4 Hülle (1 Lärm) |
+|  | 2 | 11 | Zweimal pro Mission |
+| Krankenstation | 1 | 6 | Die erste Rettung jeder Mission kostet das Fass 1 statt 3 Striche |
+|  | 2 | 9 | Jede Rettung kostet das Fass nur 1 Strich |
+| Trainingsraum | 1 | 8 | Jeder wählt vor der Mission eine von zwei [Fähigkeiten](#fähigkeiten-stärker-werden) |
+|  | 2 | 12 | Eine dritte Fähigkeit steht zur Wahl |
+|  | 3 | 16 | Jeder nimmt zwei Fähigkeiten mit |
+
+**Regal:** Was ein Marine bei einem Sieg vom Wrack mitbringt, bleibt dort und steht bei jeder Mission einmal bereit. Ist es voll, kann der Captain etwas aussortieren.
+
+**Das Alien wächst mit:** Ab 3, 5, 8 und 11 Ausbaustufen hält es jeweils 1 Treffer mehr aus, bis es flieht. Der Ausbau soll mehr Auswahl geben, nicht das Spiel leicht machen: In der Simulation bleibt die Siegchance über alle Stufen etwa gleich.
+
 ## Missionen
 
-Jedes Deck hat einen eigenen Auftrag. Vor jedem Deck zieht das Spiel **drei Karten aus dem Missionsdeck**, und **der Captain wählt eine**. Die anderen stimmen am Handy ab, das ist aber nur ein Rat: Er entscheidet allein und kann nicht überstimmt werden.
+Jedes Deck hat einen eigenen Auftrag. Vor jedem Deck zieht das Spiel **drei Karten aus dem Missionsdeck** (mit Funkraum vier), und **der Captain wählt eine**. Die anderen stimmen am Handy ab, das ist aber nur ein Rat: Er entscheidet allein und kann nicht überstimmt werden.
 
 Nicht gewählte Karten kommen unter den Stapel. Eine gespielte Mission kommt erst wieder, wenn das Deck durch ist. So verläuft kein Abend wie der andere.
 
@@ -292,4 +346,4 @@ Alle Zahlen in diesem Konzept sind Startwerte und noch nicht getestet. Zielwert 
 
 - [ ] Spricht der Bordcomputer mit Stimme, oder erscheinen seine Sätze nur als Text?
 - [ ] Reichen 6 Spieler, oder sollen es 8 sein wie bei QuizAbend?
-- [ ] Lieber 45 Minuten am Stück oder eine Kampagne über mehrere Abende?
+- [x] Lieber 45 Minuten am Stück oder eine Kampagne über mehrere Abende? Kampagne, siehe [Die Basis](#die-basis-das-bergungsschiff-nachsicht).

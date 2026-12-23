@@ -7,13 +7,13 @@ from moebel import *
 from PIL import Image
 from scipy.ndimage import gaussian_filter as gf, median_filter
 rnd=np.random.RandomState(7);Rz=lambda a,b:a+(b-a)*rnd.rand()
-RAEUME=['lager','kuehl','maschine','brut','schleuse','gang','bar','aufzug','kranken','quartier','kern']   # Raumarten, wie ARTEN in public/spiel.js
+RAEUME=['lager','kuehl','maschine','brut','schleuse','gang','bar','aufzug','kranken','quartier','kern','messe','waffen','funk','werkstatt','training']   # Raumarten, wie ARTEN in public/schiff.js. Die letzten fünf gehören zum Bergungsschiff
 # Das Schiff wird ausgewürfelt, darum hat jeder Raum rechts, links und vorn eine Öffnung. Hinten nur, wo die Mitte der Rückwand frei ist.
 # Das Spiel setzt je Öffnung einen Durchgang (gang_x, gang_z) oder ein verriegeltes Schott (schott_n, schott_e, schott_s) ein.
-HINTEN={'lager','maschine','brut','gang','aufzug','kranken','quartier'}   # wie hinten in ARTEN
+HINTEN={'lager','maschine','brut','gang','aufzug','kranken','quartier','messe'}   # wie hinten in ARTEN
 # Lampen je Raum: Farbe, Stärke, zweite Farbe
-LICHT=dict(lager=('#ffd2a0',1.0,'#ff8a2a'),kuehl=('#bfe0ff',1.1,'#6fb4ff'),maschine=('#ffc27a',.9,'#ff5a1e'),brut=('#c8d68a',.55,'#7a9a3a'),schleuse=('#dfeaff',1.1,'#ff3a1e'),gang=('#e6e2d0',.9,'#ffb050'),bar=('#ffb060',.95,'#ff7a28'),aufzug=('#e8f0ff',1.1,'#ffb030'),kranken=('#e4fbff',1.3,'#8fe0d0'),quartier=('#ffcf98',.75,'#ff9040'),kern=('#ffe0c8',.8,'#ff4a20'))
-ROHR='#5b3a22';WARN='#a8791c';W,D=2.6,1.95
+LICHT=dict(lager=('#ffd2a0',1.0,'#ff8a2a'),kuehl=('#bfe0ff',1.1,'#6fb4ff'),maschine=('#ffc27a',.9,'#ff5a1e'),brut=('#c8d68a',.55,'#7a9a3a'),schleuse=('#dfeaff',1.1,'#ff3a1e'),gang=('#e6e2d0',.9,'#ffb050'),bar=('#ffb060',.95,'#ff7a28'),aufzug=('#e8f0ff',1.1,'#ffb030'),kranken=('#e4fbff',1.3,'#8fe0d0'),quartier=('#ffcf98',.75,'#ff9040'),kern=('#ffe0c8',.8,'#ff4a20'),messe=('#ffd6a6',1.0,'#ff9a40'),waffen=('#ffe6c4',1.0,'#ff8a30'),funk=('#bfeee0',.85,'#3fd0a0'),werkstatt=('#ffdcae',1.05,'#ff8a2a'),training=('#e6ecf2',1.0,'#ff6a3a'))
+ROHR='#5b3a22';W,D=2.6,1.95
 
 # ---------- Hülle ----------
 def quer(x0,x1,y,z,r,c):return Z(x0,y,z,r,x1-x0,c,min(.012,r*.3),(0,0,-math.pi/2),n=12)
@@ -94,6 +94,17 @@ KLEIN['ladung']=[B(0,0,0,.3,.12,.22,'#3b3f34',.02)]+[Z(-.1+i*.05,.12,.02,.022,.1
 KLEIN['hebel']=[B(0,0,0,.3,.7,.2,STD,.02),B(0,.7,0,.34,.05,.24,MET,.012),B(-.0,.3,.1,.2,.3,.02,'#a8791c',.005),Z(0,.72,.02,.022,.34,MET,.005,(-.55,0,0),n=10),Z(0,1.0,-.155,.045,.1,ROT,.02,(-.55,0,0),n=12)]
 KLEIN['w_sanitaeter']=[B(0,-.03,.07,.055,.09,.28,'#a9a594',.014),Z(0,.02,.2,.028,.18,BIER,.006,LAUF,n=14),Z(0,.02,.38,.012,.14,MET,.003,LAUF,n=10),B(0,-.12,0,.033,.11,.05,SW,.01,(.25,0,0)),B(0,.06,.08,.05,.03,.1,'#0c0d0e',.006),B(0,-.055,.3,.045,.045,.12,SW,.012)]
 
+# Fundstücke (public/ausruestung.js): Waffen wie oben, Geräte in Metern um ihre Mitte, dazu die Kiste, auf der sie im Raum liegen
+KLEIN['w_schrot']=[B(0,-.04,.05,.06,.1,.26,'#26282a',.012),Z(0,.035,.17,.024,.6,'#4a4c4e',.004,LAUF,n=14),Z(0,-.012,.17,.02,.5,'#33353a',.004,LAUF,n=12),B(0,-.045,.4,.07,.07,.2,'#5a3a20',.018),B(0,-.13,-.02,.035,.12,.055,'#5a3a20',.012,(.35,0,0)),B(0,-.09,-.2,.045,.12,.24,'#5a3a20',.02,(.12,0,0)),B(0,.058,.74,.012,.02,.02,WARN,.002)]+[Z(.04,-.03,-.02+i*.035,.011,.05,ROT,.002,n=8) for i in range(5)]
+KLEIN['w_flammen']=[B(0,-.04,.08,.07,.1,.36,'#3a3d3a',.014),Z(0,.03,.24,.02,.42,MET,.004,LAUF,n=12),Z(0,.03,.66,.038,.09,'#1a1512',.006,LAUF,r2=.026,n=14),Z(0,-.02,.6,.009,.14,BIER,.002,LAUF,n=8),B(0,-.13,0,.033,.12,.05,SW,.01,(.25,0,0)),Z(0,-.11,.14,.05,.24,ROT,.02,LAUF,n=18),Z(0,-.11,.19,.053,.03,WARN,.004,LAUF,n=18),B(0,-.05,-.14,.04,.08,.14,SW,.012)]+[Z(0,.03,.34+i*.05,.03,.012,'#2a2b2c',.002,LAUF,n=12) for i in range(4)]
+KLEIN['w_bolzen']=[B(0,-.02,.05,.045,.075,.24,'#2c3436',.01),Z(0,.025,.17,.032,.3,'#15171a',.008,LAUF,n=16),B(0,-.12,0,.032,.12,.05,SW,.01,(.25,0,0)),B(0,.056,.06,.02,.02,.14,'#0c0d0e',.004),Z(0,-.03,.17,.012,.12,MET,.003,LAUF,n=8),B(0,-.055,.24,.04,.04,.1,SW,.012)]
+KLEIN['g_schweiss']=[Z(-.04,-.13,0,.04,.24,'#2f5f86',.015,n=16),Z(.045,-.13,0,.04,.24,ROT,.015,n=16),Z(-.04,.11,0,.014,.04,MET,.003,n=8),Z(.045,.11,0,.014,.04,MET,.003,n=8),B(0,-.04,.0,.19,.03,.095,SCHW,.006),Z(.0,-.06,.07,.012,.2,MET,.003,(.5,0,0),n=8)]
+KLEIN['g_melder']=[B(0,-.09,0,.12,.17,.05,'#2a2f2a',.012),B(0,-.02,.027,.095,.08,.006,'#5fe08a',.002),Z(.045,.07,0,.007,.12,SW,.002,n=8),B(-.02,-.07,.027,.05,.02,.006,WARN,.002),B(.03,-.07,.027,.02,.02,.006,ROT,.002)]
+KLEIN['g_granate']=[Z(x,-.07,0,.034,.12,'#4a5236',.014,n=16) for x in(-.045,.045)]+[Z(x,-.03,0,.036,.02,WARN,.003,n=16) for x in(-.045,.045)]+[Z(x,.05,0,.014,.035,MET,.003,n=10) for x in(-.045,.045)]+[B(0,-.05,-.03,.17,.04,.02,SCHW,.004)]
+KLEIN['g_tank']=[Z(0,-.12,0,.055,.22,'#c98a2c',.02,n=18),Z(0,-.13,0,.06,.03,STD,.005,n=18),Z(0,.09,0,.06,.03,STD,.005,n=18),Z(0,.12,0,.018,.04,MET,.004,n=10),B(0,-.06,.05,.05,.1,.02,SCHAUM,.004)]
+KLEIN['g_platte']=[B(0,-.17,0,.34,.36,.05,'#3b3f3a',.025),B(0,-.13,.028,.26,.28,.02,'#565b52',.015),B(0,.02,.042,.24,.03,.012,WARN,.003)]+[Z(x,y,.03,.012,.02,MET,.003,LAUF,n=8) for x in(-.14,.14) for y in(-.13,.15)]
+KLEIN['fundkiste']=[B(0,0,0,.72,.3,.44,'#3f4637',.025),B(0,.28,0,.75,.05,.47,STD,.012),B(0,.12,.222,.2,.09,.012,BIER,.004)]+[B(x,0,0,.05,.34,.48,METD,.01) for x in(-.27,.27)]
+
 # ---------- Metalle, kachelnd ----------
 def stoffe(N=1024):
     R=np.random.RandomState(3);y,x=np.mgrid[0:N,0:N];rausch=lambda s:(lambda a:(a-a.mean())/a.std())(gf(R.randn(N,N),s,mode='wrap'));mix=lambda al,c,m:al+(np.array(c)-al)*np.clip(m,0,1)[...,None]
@@ -144,7 +155,7 @@ def leer():[bpy.data.objects.remove(o) for o in list(bpy.data.objects)]
 def raum(name,proben,N):
     t0=time.time();leer();rnd.seed(sum(map(ord,name)));o,li=[],[];huelle(name,o,li);o+=OBJ['kernkammer' if name=='kern' else name];st=LICHT[name][1]
     if name=='kern':o+=[(e[0],(e[1][0],e[1][1],e[1][2]-.75),*e[2:]) for e in OBJ['reaktor']];li.append(Z(0,.42,-.75,.2,1.15,'#ff6a30',.02,n=20))
-    li+=dict(bar=[B(.6,.13,-.665,2.4,.012,.012,'#ff8a30',0),B(.6,1.5,-1.86,1.5,.05,.03,'#ff6a20',0)],kuehl=[B(x,1.44,-1.5,.95,.02,.06,'#a8d4ff',0) for x in(-1.75,0,1.75)],kranken=[B(1.17,.62,-1.385,.5,.1,.02,'#8fffe0',0)],schleuse=[Z(s*1.05,1.45,-1.72,.06,.09,'#ff2a12',.02,n=12) for s in(1,-1)],aufzug=[B(0,1.4,-1.42,3.2,.03,.03,'#ffc060',0)]).get(name,[])
+    li+=dict(bar=[B(.6,.13,-.665,2.4,.012,.012,'#ff8a30',0),B(.6,1.5,-1.86,1.5,.05,.03,'#ff6a20',0)],kuehl=[B(x,1.44,-1.5,.95,.02,.06,'#a8d4ff',0) for x in(-1.75,0,1.75)],kranken=[B(1.17,.62,-1.385,.5,.1,.02,'#8fffe0',0)],schleuse=[Z(s*1.05,1.45,-1.72,.06,.09,'#ff2a12',.02,n=12) for s in(1,-1)],messe=[B(0,.645,-.78,1.44,.008,.44,'#5e3a12',0)],waffen=[B(0,1.74,-1.5,3.9,.03,.05,'#ffd9a0',0)],funk=[B(x,.64,-1.505,.48,.36,.012,c,0) for x,c in((-1.2,'#2f8f70'),(-.6,'#c07a20'),(.6,'#2f8f70'),(1.2,'#3a9a88'))]+[Z(0,.84,-1.47,.24,.012,'#2fae80',0,(math.pi/2,0,0),n=30)],aufzug=[B(0,1.4,-1.42,3.2,.03,.03,'#ffc060',0)]).get(name,[])
     M=verbinde('raum',o);L=verbinde('licht',li);bpy.ops.object.select_all(action='DESELECT');M.select_set(True);bpy.context.view_layer.objects.active=M
     M.data.uv_layers.active=M.data.uv_layers.new(name='licht');bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.0012,area_weight=0);bpy.ops.object.mode_set(mode='OBJECT')
     im=bpy.data.images.new('l',N,N,float_buffer=True,alpha=False);im.colorspace_settings.name='Non-Color'

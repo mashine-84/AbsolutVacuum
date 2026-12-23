@@ -7,6 +7,7 @@ https.json
 .https/
 einstellungen.json
 spielstand.json
+kampagne.json
 fehler.json
 *.json.tmp
 *.json.bak

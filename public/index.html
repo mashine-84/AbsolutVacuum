@@ -9,11 +9,13 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;min-height
 @media(min-width:860px){body{grid-template:minmax(0,1fr)/minmax(0,1fr) 390px;gap:28px;padding:24px;align-items:center;min-height:0}#tv{position:relative}#handy{height:min(800px,100%);border:10px solid #02100b;border-radius:34px}}
 </style></head>
 <body><div id="tv"></div><div id="handy"></div>
-<script src="schiff.js"></script><script src="spiel.js"></script><script src="three.min.js"></script><script src="figur3d.js"></script><script src="karte3d.js"></script><script src="tv.js"></script><script src="handy.js"></script>
+<script src="schiff.js"></script><script src="ausruestung.js"></script><script src="basis.js"></script><script src="faehigkeiten.js"></script><script src="spiel.js"></script><script src="three.min.js"></script><script src="figur3d.js"></script><script src="karte3d.js"></script><script src="tv.js"></script><script src="handy.js"></script>
 <script>{
 // Vorschau ohne Server: Spiel, Fernseher und ein Handy in einer Seite
 let id = null, tv, handy;
-const spiel = new Spiel.Spiel({ beiAenderung: () => { if (tv) { tv.zeige(spiel.ansichtTV()); handy.zeige(spiel.ansichtHandy(id)); } } });
+let basis = null; try { basis = JSON.parse(localStorage.getItem('av-basis')); } catch (_) {}
+const speichere = b => { try { localStorage.setItem('av-basis', JSON.stringify(b)); } catch (_) {} };   // in der Vorschau merkt sich der Browser das Schiff
+const spiel = new Spiel.Spiel({ basis, speichere, beiAenderung: () => { if (tv) { tv.zeige(spiel.ansichtTV()); handy.zeige(spiel.ansichtHandy(id)); } } });
 tv = TV.bauen(document.getElementById('tv'));
 handy = Handy.bauen(document.getElementById('handy'), async b => {
   const r = spiel.befehl(id, b);

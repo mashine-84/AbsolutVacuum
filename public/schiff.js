@@ -12,6 +12,7 @@
     schleuse: { namen: ['Schleuse'] }, aufzug: { namen: ['Aufzug'], hinten: true }, kern: { namen: ['Kernkammer'] }, brut: { namen: ['Brutkammer'], hinten: true },
     gang: { namen: ['Hauptgang', 'Seitengang', 'Wartungsgang'], hinten: true }, lager: { namen: ['Lager', 'Frachtraum'], hinten: true }, kuehl: { namen: ['Kühlraum', 'Gefrierkammer'] },
     maschine: { namen: ['Maschinenraum', 'Pumpenraum'], hinten: true }, bar: { namen: ['Bordbar'] }, kranken: { namen: ['Krankenstation', 'Labor'], hinten: true }, quartier: { namen: ['Quartiere', 'Kajüten'], hinten: true },
+    messe: { basis: true, hinten: true }, waffen: { basis: true }, funk: { basis: true }, werkstatt: { basis: true }, training: { basis: true },   // nur auf dem Bergungsschiff, siehe public/basis.js
   };
   const IMMER = ['schleuse', 'aufzug', 'kern', 'brut', 'gang'];
   const GROESSE = { min: 10, max: 12, breit: 4, hoch: 4 };
@@ -31,7 +32,7 @@
     while (felder.length < n) { const rand = []; felder.forEach(f => nb(f).forEach(g => { if (!drin.has(g + '')) { const w = 5 - nb(g).filter(h => drin.has(h + '')).length; for (let i = 0; i < w; i++) rand.push(g); } })); nimm(eins(rand)); }
     const x0 = Math.min(...felder.map(f => f[0])), y0 = Math.min(...felder.map(f => f[1]));
     // 2. Raumarten verteilen
-    const beutel = mische(Object.entries(ARTEN).flatMap(([a, v]) => Array(v.namen.length - (IMMER.includes(a) ? 1 : 0)).fill(a))), arten = mische([...IMMER, ...beutel.slice(0, n - IMMER.length)]), zahl = {};
+    const beutel = mische(Object.entries(ARTEN).filter(([, v]) => !v.basis).flatMap(([a, v]) => Array(v.namen.length - (IMMER.includes(a) ? 1 : 0)).fill(a))), arten = mische([...IMMER, ...beutel.slice(0, n - IMMER.length)]), zahl = {};
     const raeume = felder.map(([x, y], i) => { const art = arten[i]; zahl[art] = (zahl[art] || 0) + 1; return { id: 'r' + (i + 1), art, name: ARTEN[art].namen[zahl[art] - 1], x: x - x0, y: y - y0, flip: zufall() < .5 }; });
     const der = art => raeume.find(r => r.art === art).id, art = id => raeume.find(r => r.id === id).art;
     // 3. Türen: erst ein Weg zu jedem Raum, dann ein paar Abkürzungen
