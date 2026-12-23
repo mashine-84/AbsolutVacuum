@@ -22,7 +22,7 @@ button,input{font:inherit;color:inherit}
 .tv .kopf .lage{margin-left:auto;font-size:30px}
 .tv .uhr{position:absolute;left:0;right:0;top:0;height:5px;background:var(--schaum);transform-origin:0 0;opacity:.75}
 .tv .karte{position:absolute;left:24px;top:70px;transition:opacity .9s}
-.tv .raum{transition:opacity .8s}
+.tv .raum{transition:opacity .8s}.tv .gross18{font-size:calc(18px*var(--s,1))}.tv .gross21{font-size:calc(21px*var(--s,1))}
 .tv .wer{transition:transform 1.1s cubic-bezier(.45,.05,.3,1),opacity .5s}
 .tv .ring{transform-box:fill-box;transform-origin:center;animation:welle 1.6s ease-out infinite}
 @keyframes welle{from{transform:scale(.35);opacity:.9}to{transform:scale(1);opacity:0}}
@@ -140,8 +140,11 @@ button,input{font:inherit;color:inherit}
 .handy .luft{flex:1;min-height:0}
 .handy .hinweis{font-size:15px;line-height:1.35}
 .handy .hinweis.rot{background:var(--rot);color:#fff;font-weight:600}
-.handy .netz{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.handy .netz button,.handy .netz i{height:46px;border:0;font:600 13.5px/1 var(--eng);background:transparent;padding:2px;position:relative;font-style:normal;hyphens:auto;overflow:hidden}
+.handy .netz{display:grid;gap:7px}
+.handy .feld{position:relative;min-width:0}.handy .feld.rechts::before,.handy .feld.unten::after{content:'';position:absolute;background:var(--schaum);opacity:.75}   /* Striche zwischen den Feldern sind Türen */
+.handy .feld.rechts::before{left:100%;top:calc(50% - 6px);width:7px;height:12px}.handy .feld.unten::after{top:100%;left:calc(50% - 6px);height:7px;width:12px}
+.handy .netz button{width:100%}
+.handy .netz button,.handy .netz i{height:46px;border:0;font:600 13.5px/1 var(--eng);background:transparent;padding:2px;position:relative;font-style:normal;hyphens:manual;overflow:hidden}
 .handy .netz button{background:var(--platte);color:var(--matt)}
 .handy .netz button.nah{background:var(--kante);color:var(--schaum);cursor:pointer}
 .handy .netz button.hier{background:var(--schaum);color:var(--tief)}

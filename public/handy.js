@@ -2,7 +2,7 @@
 // sende({ art, … }) schickt einen Befehl und liefert ein Versprechen mit { id } oder { fehler }.
 (function (root) {
   'use strict';
-  const { RAEUME, NACHBARN, ROLLEN, DEFEKTE, raumName } = root.Spiel;
+  const { ROLLEN, DEFEKTE } = root.Spiel;
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const TATEN = { angreifen: 'Angreifen', reparieren: 'Reparieren', nachtanken: 'Nachtanken', sammeln: 'Sammeln', retten: 'Retten', prost: 'Prost-Angriff', befehl: 'Befehl', schutz: 'Schutz', heilen: 'Versorgen', fernschuss: 'Fernschuss' };
   // Eine Missionskarte, gleich für Fernseher und Handy (Text steht in public/spiel.js)
@@ -13,7 +13,7 @@
     wurzel.classList.add('handy');
     wurzel.innerHTML = `<div class="bier"></div><div class="schaumkrone"></div><div class="skala">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(v => `<i class="${v === 5 ? 'lang' : ''}" style="bottom:${v * 9.5}%"></i>`).join('')}<b class="marke"></b></div><div class="flaeche"></div><div class="rotlicht"></div>`;
     const $ = s => wurzel.querySelector(s), flaeche = $('.flaeche');
-    let a = null, plan = [], fertig = false, runde = -1, auswahl = null, karte = null, offen = false, form = { name: '', rolle: 'techniker', fehler: '' }, letztes = '', letztesGlas = null, prostUhr = 0, ac = null;
+    let a = null, karteHier = null, plan = [], fertig = false, runde = -1, auswahl = null, karte = null, offen = false, form = { name: '', rolle: 'techniker', fehler: '' }, letztes = '', letztesGlas = null, prostUhr = 0, ac = null;
 
     function zisch() {                  // Leck hörbar am eigenen Handy
       try {
@@ -22,6 +22,7 @@
         const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'highpass'; f.frequency.value = 2500; g.gain.value = .35; s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start();
       } catch (_) { /* ohne Ton geht es auch */ }
     }
+    const raumName = id => karteHier.name(id);
     function stand(v) {                 // v Striche: 9,5 % der Höhe je Strich, oben bleibt Platz
       const h = v * 9.5 / 100; $('.bier').style.transform = `scaleY(${h})`; $('.schaumkrone').style.transform = `translateY(${wurzel.clientHeight * (1 - h) - 8}px)`; $('.schaumkrone').style.opacity = v ? 1 : 0;
     }
@@ -38,10 +39,10 @@
     }
     const TRAEGT = { kern: 'trägt den Kern', kiste: 'trägt eine Kiste', mensch: 'führt Flameson' };
     function planen() {
-      const m = a.ich, hier = planRaum(plan.length), n = m.aktionen, voll = plan.length >= n, tun = a.tun[hier] && !plan.some(p => p.art === 'sammeln' && p.ort === hier && !/noch/.test(a.tun[hier].was)) ? a.tun[hier] : null, kisten = hier === 'lager' && !a.lagerLeer, d = a.defekte[hier];
+      const m = a.ich, hier = planRaum(plan.length), n = m.aktionen, voll = plan.length >= n, tun = a.tun[hier] && !plan.some(p => p.art === 'sammeln' && p.ort === hier && !/noch/.test(a.tun[hier].was)) ? a.tun[hier] : null, kisten = a.vorrat.includes(hier), d = a.defekte[hier];
       const mit = a.marines.filter(x => x.id !== m.id && x.raum === hier);
       if (['heilen', 'fernschuss', 'befehl'].includes(auswahl)) {
-        const liste = auswahl !== 'fernschuss' ? mit.filter(x => !x.ko).map(x => [x.id, `${esc(x.name)}, Stand ${x.glas}`]) : NACHBARN[hier].map(r => [r, raumName(r)]);
+        const liste = auswahl !== 'fernschuss' ? mit.filter(x => !x.ko).map(x => [x.id, `${esc(x.name)}, Stand ${x.glas}`]) : karteHier.nachbarn[hier].map(r => [r, raumName(r)]);
         return `<div class="inhalt"><div class="luft"></div><div class="tafel"><h2>${auswahl === 'heilen' ? 'Wen versorgst du?' : auswahl === 'befehl' ? 'Wer bekommt nächste Runde drei Aktionen?' : 'Wohin schießt du?'}</h2></div>${liste.map(([id, t]) => `<button class="haupt" data-ziel="${esc(id)}">${t}</button>`).join('') || '<div class="tafel hinweis">Hier ist gerade niemand.</div>'}<button class="neben" data-tu="zurueck">Zurück</button></div>`;
       }
       const taten = [['angreifen', 'Lärm 2'], ['prost', 'Lärm 4, 1 Strich'], ['reparieren', d ? DEFEKTE[d] : 'Nichts kaputt', !d], ['nachtanken', `Fass ${a.fass}`, !a.fass || m.nach >= 10],
@@ -51,9 +52,9 @@
         ${auftrag()}
         ${a.warnung ? '<div class="tafel hinweis rot">Bewegung hinter dir. Nur dein Scanner zeigt das.</div>' : a.alienHier ? '<div class="tafel hinweis rot">Es ist hier drin.</div>' : ''}
         <div class="luft"></div>
-        <div class="tafel netz">${[0, 1, 2].map(y => [0, 1, 2, 3].map(x => { const r = RAEUME.find(q => q.x === x && q.y === y); if (!r) return '<i></i>';
-          const nah = !fertig && !voll && NACHBARN[hier].includes(r.id), bek = a.entdeckt.includes(r.id) || NACHBARN[m.raum].includes(r.id) || a.ziele.includes(r.id), ziel = a.ziele.includes(r.id);
-          return `<button lang="de" class="${r.id === hier ? 'hier' : nah ? 'nah' : ''} ${ziel ? 'ziel' : ''}" ${nah ? `data-geh="${r.id}"` : 'tabindex="-1"'}>${bek ? r.name : '?'}${a.defekte[r.id] ? `<small class="d">${DEFEKTE[a.defekte[r.id]]}</small>` : ''}</button>`; }).join('')).join('')}</div>
+        <div class="tafel netz ${karteHier.zeilen > 3 ? 'hoch' : ''}" style="grid-template-columns:repeat(${karteHier.spalten},1fr)">${[...Array(karteHier.zeilen).keys()].map(y => [...Array(karteHier.spalten).keys()].map(x => { const r = karteHier.raeume.find(q => q.x === x && q.y === y); if (!r) return '<i></i>';
+          const nah = !fertig && !voll && karteHier.nachbarn[hier].includes(r.id), bek = !!r.name, ziel = a.ziele.includes(r.id), tuer = (dx, dy) => { const n = karteHier.raeume.find(q => q.x === x + dx && q.y === y + dy); return n && karteHier.nachbarn[r.id].includes(n.id); };
+          return `<div class="feld ${tuer(1, 0) ? 'rechts' : ''} ${tuer(0, 1) ? 'unten' : ''}"><button lang="de" class="${r.id === hier ? 'hier' : nah ? 'nah' : ''} ${ziel ? 'ziel' : ''}" ${nah ? `data-geh="${r.id}"` : 'tabindex="-1"'}>${bek ? r.name.replace(/(kammer|raum|station)$/, '\u00AD$1') : '?'}${a.defekte[r.id] ? `<small class="d">${DEFEKTE[a.defekte[r.id]]}</small>` : ''}</button></div>`; }).join('')).join('')}</div>
         <div class="plaetze" style="grid-template-columns:repeat(${n},1fr)">${[0, 1, 2].slice(0, n).map(i => `<button ${plan[i] ? `data-loesche="${i}"` : 'class="leer"'}>${plan[i] ? planText(plan[i]) : ['Erste Aktion', 'Zweite Aktion', 'Dritte Aktion'][i]}</button>`).join('')}</div>
         <div class="taten">${taten.map(([t, k, aus]) => `<button data-tat="${t}" class="${t === 'sammeln' && tun ? 'auftragstat' : ''}" ${aus || voll || fertig ? 'disabled' : ''}>${t === 'sammeln' && tun ? tun.tat : TATEN[t]}<small>${k}</small></button>`).join('')}</div>
         <button class="haupt" data-tu="fertig">${fertig ? 'Doch ändern' : plan.length < n ? 'Fertig, Rest auslassen' : 'Fertig'}</button></div>`;
@@ -105,7 +106,7 @@
       if (typeof f === 'number') { const e = $('#hname'); if (e) { e.focus(); e.setSelectionRange(f, f); } }
     }
     function zeige(neu) {
-      const war = a; a = neu;
+      const war = a; a = neu; karteHier = root.Schiff.lies(a.karte);
       if (a.phase === 'planen' && a.runde !== runde) { runde = a.runde; offen = false; plan = []; fertig = false; auswahl = null; vibriere(40); }
       if (a.phase === 'lobby') { runde = -1; karte = null; }
       const m = a.ich;

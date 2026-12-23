@@ -222,7 +222,14 @@ Beide Gegner spielen zusammen: Reparieren macht Lärm, und wer dabei allein ist,
 
 ### Räume
 
-Jedes Deck wird aus 9 bis 12 Räumen zufällig zusammengesetzt. Aufgedeckt wird ein Raum erst, wenn jemand hineingeht oder scannt.
+Jedes Deck wird **neu ausgewürfelt**, mit 10 bis 12 Räumen auf höchstens 4 mal 4 Feldern:
+
+- **Umriss:** Das Schiff wächst Feld für Feld und hat Lücken und Ausläufer.
+- **Raumarten:** Schleuse, Aufzug, Kernkammer, Brutkammer und ein Gang sind immer dabei. Der Rest wird gezogen, manche Arten gibt es doppelt, zum Beispiel Lager und Frachtraum.
+- **Türen:** Jeder Raum ist erreichbar, aber nicht jede Wand hat eine Tür. Dort sitzt ein verriegeltes Schott.
+- **Fairness:** Kernkammer, Brutkammer und Aufzug liegen nie direkt neben der Schleuse, und kein Weg wird zu lang. Ein Entwurf, der das nicht erfüllt, wird verworfen.
+
+Den Umriss sehen alle von Anfang an. Namen und Türen zeigt der Fernseher erst, wenn jemand den Raum betritt oder scannt. Zielräume des Auftrags stehen mit Namen auf der Karte, der Weg dorthin nicht. Am Handy sieht man zusätzlich die Räume nebenan.
 
 - **Lagerraum:** Ein Gegenstand oder 2 Striche fürs Fass, ihr entscheidet beim Sammeln
 - **Maschinenraum:** Zwei Marines halten gleichzeitig ihren Hebel, das bringt 2 Hülle zurück
@@ -239,13 +246,13 @@ Nicht gewählte Karten kommen unter den Stapel. Eine gespielte Mission kommt ers
 | Karte | Gefahr | Ziel | Sonderregel |
 | --- | --- | --- | --- |
 | Bergung | 1 | Energiekern aus der Kernkammer zum Aufzug | Keine |
-| Eiserne Reserve | 1 | Drei Vorratskisten zum Aufzug | Jede Kiste füllt das Fass um 2, jeder trägt nur eine |
+| Eiserne Reserve | 1 | Drei Vorratskisten aus verschiedenen Räumen zum Aufzug | Jede Kiste füllt das Fass um 2, jeder trägt nur eine |
 | Der letzte Mann | 2 | Den Schiffskoch Flameson finden und zur Schleuse bringen | Sein Versteck ist unbekannt, er macht jede Runde 1 Lärm |
 | Licht aus | 2 | Zwei Hebel in derselben Runde ziehen, dann alle zum Aufzug | Bis dahin bleibt es dunkel |
 | Verschrotten | 3 | Drei Sprengladungen legen, dann alle zur Schleuse | Nach der letzten Ladung verliert die Hülle jede Runde 2 mehr |
 | Quarantäne | 3 | Das Gelege viermal verbrennen, dann alle zum Aufzug | Jedes Verbrennen macht 2 Lärm, das Alien wohnt dort |
 
-**Anzeige:** Fernseher und Handy zeigen den Auftrag die ganze Zeit mit Fortschritt. Zielräume sind markiert, und die passende Aktion heißt am Handy so, wie sie ist, zum Beispiel „Ladung legen“. Wo Flameson steckt, verrät keiner der Bildschirme.
+**Anzeige:** Fernseher und Handy zeigen den Auftrag die ganze Zeit mit Fortschritt. Zielräume sind markiert, und die passende Aktion heißt am Handy so, wie sie ist, zum Beispiel „Ladung legen“. Wo eine Mission spielt, würfelt das Schiff aus; die Karte nennt die Räume. Wo Flameson steckt, verrät keiner der Bildschirme.
 
 ## Technik: aufbauen auf QuizAbend
 

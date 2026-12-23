@@ -7,8 +7,10 @@ from moebel import *
 from PIL import Image
 from scipy.ndimage import gaussian_filter as gf, median_filter
 rnd=np.random.RandomState(7);Rz=lambda a,b:a+(b-a)*rnd.rand()
-RAEUME=dict(lager=(0,0),kuehl=(1,0),maschine=(2,0),brut=(3,0),schleuse=(0,1),gang=(1,1),bar=(2,1),aufzug=(3,1),kranken=(1,2),quartier=(2,2),kern=(3,2))   # wie in public/spiel.js
-KANTEN=[('lager','schleuse'),('lager','kuehl'),('schleuse','gang'),('kuehl','gang'),('kuehl','maschine'),('gang','bar'),('gang','kranken'),('maschine','bar'),('maschine','brut'),('bar','aufzug'),('brut','aufzug'),('kranken','quartier'),('bar','quartier'),('quartier','kern')]
+RAEUME=['lager','kuehl','maschine','brut','schleuse','gang','bar','aufzug','kranken','quartier','kern']   # Raumarten, wie ARTEN in public/spiel.js
+# Das Schiff wird ausgewürfelt, darum hat jeder Raum rechts, links und vorn eine Öffnung. Hinten nur, wo die Mitte der Rückwand frei ist.
+# Das Spiel setzt je Öffnung einen Durchgang (gang_x, gang_z) oder ein verriegeltes Schott (schott_n, schott_e, schott_s) ein.
+HINTEN={'lager','maschine','brut','gang','aufzug','kranken','quartier'}   # wie hinten in ARTEN
 # Lampen je Raum: Farbe, Stärke, zweite Farbe
 LICHT=dict(lager=('#ffd2a0',1.0,'#ff8a2a'),kuehl=('#bfe0ff',1.1,'#6fb4ff'),maschine=('#ffc27a',.9,'#ff5a1e'),brut=('#c8d68a',.55,'#7a9a3a'),schleuse=('#dfeaff',1.1,'#ff3a1e'),gang=('#e6e2d0',.9,'#ffb050'),bar=('#ffb060',.95,'#ff7a28'),aufzug=('#e8f0ff',1.1,'#ffb030'),kranken=('#e4fbff',1.3,'#8fe0d0'),quartier=('#ffcf98',.75,'#ff9040'),kern=('#ffe0c8',.8,'#ff4a20'))
 ROHR='#5b3a22';WARN='#a8791c';W,D=2.6,1.95
@@ -44,9 +46,7 @@ def tuer(z,o,li):           # Schott in der Rückwand
         o+=[B(s*.618,.35+i*.14,z,.012,.07,.3,WARN if i%2 else SCHW,0) for i in range(6)]
     o+=[B(0,1.66,z,1.6,.26,.36,ST,.04),B(0,1.7,z+.17,.7,.13,.06,STD,.015)];krams(-.45,1.7,z+.18,.3,.16,o,4);li.append(B(0,1.735,z+.205,.34,.035,.012,'#ffb040',0))
 def huelle(name,o,li):
-    X,Y=RAEUME[name];l=LICHT[name];nach=set()
-    for a,b in KANTEN:
-        if name in(a,b):x,y=RAEUME[b if a==name else a];nach.add('n' if y<Y else 's' if y>Y else 'w' if x<X else 'e')
+    l=LICHT[name];nach={'w','e','s'}|({'n'} if name in HINTEN else set())
     o+=[B(0,-.14,0,5.2,.14,3.9,'#8d8d88',.01,mat=1),B(0,-.3,0,5.5,.16,4.2,SCHW,.02)]
     o+=[B(-2.35+i*.19,0,-1.66,.14,.022,.3,METD,.004) for i in range(26) if not('n' in nach and abs(-2.35+i*.19)<.75)]     # Kabelkanal
     z=-D
@@ -64,10 +64,7 @@ def huelle(name,o,li):
             o+=[B(s*(W-.02),0,k,.16,1.0,.13,STH,.025) for k in np.linspace(z0,z1,max(1,round(b/.9))+1)]
         if t in nach:
             for k in(1,-1):o+=[B(s*W,0,k*.76,.36,1.0,.2,STH,.035),B(s*W,1.0,k*.76,.4,.02,.24,SCHW,0)]+[B(s*W,.2+i*.14,k*.655,.3,.07,.012,WARN if i%2 else SCHW,0) for i in range(5)];li.append(B(s*(W-.19),.8,k*.76,.012,.05,.09,'#ffb040',0))
-            o.append(B(s*(W+.27),-.14,0,.5,.13,1.3,'#777771',.005,mat=1));o+=[x for k in(1,-1) for x in(B(s*(W+.27),0,k*.7,.5,.55,.1,STD,.015),B(s*(W+.27),.55,k*.7,.5,.02,.16,SCHW,0))]   # halber Übergang
     for x0,x1 in([(-W,-.8),(.8,W)] if 's' in nach else [(-W,W)]):o+=[B((x0+x1)/2,0,D+.06,x1-x0+.1,.26,.12,STD,.015),B((x0+x1)/2,.26,D+.06,x1-x0+.14,.02,.18,SCHW,0),quer(x0+.05,x1-.05,.16,D-.03,.035,METD)]
-    for s,t in((-1,'n'),(1,'s')):
-        if t in nach:o+=[B(0,-.14,s*(D+.27),1.3,.13,.54,'#777771',.005,mat=1)]+[B(k*.7,0,s*(D+.27),.1,.55,.54,STD,.015) for k in(1,-1)]
     for _ in range(5):                                          # Kabel am Boden
         p=[[Rz(-2.3,2.3),Rz(-1.5,-1.1)]]
         for _ in range(5):p.append([float(np.clip(p[-1][0]+Rz(-.35,.35),-2.5,2.5)),float(np.clip(p[-1][1]+Rz(-.2,.22),-1.6,-.7))])
@@ -79,6 +76,12 @@ def dach():
     o+=[B(Rz(-2.5,2.5),1.18,Rz(-1.8,1.8),Rz(.08,.5),Rz(.03,.13),Rz(.08,.4),['#262926','#1d1f1d','#30302a'][rnd.randint(3)],.012) for _ in range(26)]
     return o+[quer(-2.7,2.7,1.27,-1.2,.06,'#2a2d2a'),quer(-2.7,2.7,1.25,-1.05,.03,'#3a2a1c'),quer(-2.7,2.7,1.26,.9,.05,'#242724')]
 KLEIN=dict(energiekern=OBJ.pop('energiekern'),riss=OBJ.pop('riss'),rohr=OBJ.pop('rohr'),sicherung=OBJ.pop('sicherung'),dach=dach())
+# Durchgänge zwischen zwei Räumen (Ursprung in der Mitte) und Schotts für Öffnungen, hinter denen nichts liegt
+KLEIN['gang_x']=[B(0,-.14,0,1.06,.13,1.3,'#777771',.005,mat=1)]+[x for k in(1,-1) for x in(B(0,0,k*.7,1.04,.55,.1,STD,.015),B(0,.55,k*.7,1.04,.02,.16,SCHW,0),B(0,0,k*.68,.12,.6,.12,STH,.02))]
+KLEIN['gang_z']=[B(0,-.14,0,1.3,.13,1.1,'#777771',.005,mat=1)]+[x for k in(1,-1) for x in(B(k*.7,0,0,.1,.55,1.08,STD,.015),B(k*.7,.55,0,.16,.02,1.08,SCHW,0))]
+KLEIN['schott_n']=[B(k*.312,0,0,.61,1.66,.12,ST,.02) for k in(1,-1)]+[B(k*.312,.18+i*.5,.07,.5,.36,.05,STH,.03) for k in(1,-1) for i in range(3)]+[B(0,0,.075,.05,1.66,.04,SCHW,0),B(0,.78,.12,1.16,.12,.07,WARN,.015),B(0,.81,.16,.2,.06,.04,SCHW,.01)]+[Z(k*.5,.84,.13,.05,.06,METD,.01,(math.pi/2,0,0),n=12) for k in(1,-1)]
+KLEIN['schott_e']=[B(0,0,0,.14,1.0,1.34,ST,.02),B(0,1.0,0,.2,.025,1.36,SCHW,0)]+[B(k*.08,.12+j*.44,i*.32,.05,.36,.56,STH,.03) for k in(1,-1) for i in(1,-1) for j in range(2)]+[B(k*.12,.5,0,.05,.1,1.2,WARN,.012) for k in(1,-1)]
+KLEIN['schott_s']=[B(0,0,0,1.62,.26,.12,STD,.015),B(0,.26,0,1.64,.02,.18,SCHW,0)]
 # Waffen und Werkzeug in Metern: Lauf nach +z, Griff bei 0/0/0, vordere Hand bei z=.3
 LAUF=(math.pi/2,0,0);SW='#17181a'
 KLEIN['w_schuetze']=[B(0,-.03,.08,.055,.1,.42,'#23262a',.01),B(0,.07,.1,.03,.035,.3,'#15171a',.006),Z(0,.03,.29,.019,.38,'#3a3d40',.004,LAUF,n=12),Z(0,.03,.33,.034,.2,'#1c1e20',.006,LAUF,n=12),Z(0,.03,.66,.027,.06,'#101112',.004,LAUF,n=12),B(0,-.13,0,.032,.12,.05,SW,.01,(.25,0,0)),B(0,-.16,.14,.07,.15,.11,'#3b3f34',.012),B(0,-.05,-.2,.04,.1,.2,SW,.012),B(0,-.06,.33,.05,.05,.14,SW,.012)]+[B(0,.03,.35+i*.045,.075,.014,.014,'#0c0d0e',0) for i in range(4)]
@@ -141,7 +144,7 @@ def leer():[bpy.data.objects.remove(o) for o in list(bpy.data.objects)]
 def raum(name,proben,N):
     t0=time.time();leer();rnd.seed(sum(map(ord,name)));o,li=[],[];huelle(name,o,li);o+=OBJ['kernkammer' if name=='kern' else name];st=LICHT[name][1]
     if name=='kern':o+=[(e[0],(e[1][0],e[1][1],e[1][2]-.75),*e[2:]) for e in OBJ['reaktor']];li.append(Z(0,.42,-.75,.2,1.15,'#ff6a30',.02,n=20))
-    li+=dict(bar=[B(.6,.13,-.665,2.4,.012,.012,'#ff8a30',0),B(.6,1.5,-1.86,1.5,.05,.03,'#ff6a20',0)],kuehl=[B(x,1.44,-1.5,.95,.02,.06,'#a8d4ff',0) for x in(-1.75,0,1.75)],kranken=[B(0,.62,-1.385,.5,.1,.02,'#8fffe0',0)],schleuse=[Z(s*1.05,1.45,-1.72,.06,.09,'#ff2a12',.02,n=12) for s in(1,-1)],aufzug=[B(0,1.4,-1.42,3.2,.03,.03,'#ffc060',0)]).get(name,[])
+    li+=dict(bar=[B(.6,.13,-.665,2.4,.012,.012,'#ff8a30',0),B(.6,1.5,-1.86,1.5,.05,.03,'#ff6a20',0)],kuehl=[B(x,1.44,-1.5,.95,.02,.06,'#a8d4ff',0) for x in(-1.75,0,1.75)],kranken=[B(1.17,.62,-1.385,.5,.1,.02,'#8fffe0',0)],schleuse=[Z(s*1.05,1.45,-1.72,.06,.09,'#ff2a12',.02,n=12) for s in(1,-1)],aufzug=[B(0,1.4,-1.42,3.2,.03,.03,'#ffc060',0)]).get(name,[])
     M=verbinde('raum',o);L=verbinde('licht',li);bpy.ops.object.select_all(action='DESELECT');M.select_set(True);bpy.context.view_layer.objects.active=M
     M.data.uv_layers.active=M.data.uv_layers.new(name='licht');bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.0012,area_weight=0);bpy.ops.object.mode_set(mode='OBJECT')
     im=bpy.data.images.new('l',N,N,float_buffer=True,alpha=False);im.colorspace_settings.name='Non-Color'
