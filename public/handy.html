@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0d0d"><title>Absolut Vacuum</title><link rel="icon" href="data:,"><link rel="stylesheet" href="stil.css">
 <style>#handy{position:fixed;inset:0;height:100dvh}</style></head>
 <body><div id="handy"></div>
-<script src="schiff.js"></script><script src="spiel.js"></script><script src="handy.js"></script>
+<script src="schiff.js"></script><script src="ausruestung.js"></script><script src="spiel.js"></script><script src="handy.js"></script>
 <script>
 let id = null, quelle = null; try { id = localStorage.getItem('av-id'); } catch (_) {}
 const merke = neu => { id = neu; try { neu ? localStorage.setItem('av-id', neu) : localStorage.removeItem('av-id'); } catch (_) {} };

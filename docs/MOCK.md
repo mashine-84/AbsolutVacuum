@@ -16,13 +16,14 @@ Ohne Handys: `http://localhost:3200/demo` zeigt Fernseher und ein Handy auf eine
 - 1 bis 5 Spieler, Bots füllen auf Wunsch auf drei Marines auf
 - Ein Deck, das **jede Partie neu ausgewürfelt** wird (10 bis 12 Räume aus 11 Raumarten, `public/schiff.js`), und **6 Missionen**: drei Karten werden gezogen, der Captain wählt, die anderen stimmen ab
 - Techniker, Schütze, Sanitäter, Panzer, Funker. Captain ist ein Amt: Es liegt beim Ersten und lässt sich in der Lobby abgeben
+- **Ausrüstung:** drei Waffen und fünf Geräte liegen auf dem Schiff. Je nach Klasse ohne Malus, mit Malus oder gar nicht tragbar. Zu sehen an der Figur, am Fernseher und am Handy
 - Glas am Handy, Leck, Nachschenken, Fass, Hülle, K.o. und Rettung
 - Lärm, das Alien, Prost-Angriff, Überladen, die geheime Warnung am Handy
 - Drei Defekte: Hüllenriss, Rohrbruch, Stromausfall
 - Bordcomputer als Text, Geräusche aus dem Browser
 
 ## Was noch fehlt
-Späher, Fähigkeiten, Ausrüstung, Feuer, Schwerkraft aus, die Deck-Stufen, mehrere Decks hintereinander, der Endkampf, „Abgießen“, „Nachmessen“, Philips Hue, Wiederaufnahme nach einem Neustart.
+Späher, Fähigkeiten, Notschott, Feuer, Schwerkraft aus, die Deck-Stufen, mehrere Decks hintereinander, der Endkampf, „Abgießen“, „Nachmessen“, Philips Hue, Wiederaufnahme nach einem Neustart.
 
 Das Alien hat die Werte von Deck 2 (2 Schaden, 2 Räume pro Runde), damit an einem einzigen Deck etwas passiert.
 
@@ -30,6 +31,8 @@ Das Alien hat die Werte von Deck 2 (2 Schaden, 2 Räume pro Runde), damit an ein
 | Datei | Aufgabe |
 | --- | --- |
 | `public/spiel.js` | Alle Regeln, ohne Netzwerk und Bildschirm. Zahlen in `WERTE`, Missionen in `MISSIONEN`, Sätze in `SPRUECHE` |
+| `public/schiff.js` | Würfelt das Schiff aus |
+| `public/ausruestung.js` | Tabelle der Gegenstände: Wirkung, Klassen, Symbole |
 | `public/tv.js`, `public/handy.js` | Bild und Ton je Gerät, `public/stil.css` für beide |
 | `public/karte3d.js` | Das Schiff in 3D: Kamera, Licht, Dunst, Filmlook |
 | `public/figur3d.js` | Bewegt Marines und Alien über ihr Skelett |

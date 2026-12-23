@@ -113,7 +113,7 @@ Jeder sieht am Scanner etwas anderes. Ihr müsst also miteinander reden, statt n
 
 Pro Runde wählst du zwei: **Bewegen, Angreifen, Reparieren, Scannen, Sammeln, Nachtanken, Retten** oder die Spezialaktion deiner Rolle.
 
-Beim Angriff würfelst du einen W6. Ab 4 triffst du, bei 6 machst du doppelten Schaden.
+Beim Angriff würfelst du einen W6. Ab 4 triffst du, bei 6 machst du doppelten Schaden. Manche Waffen ändern das, siehe [Ausrüstung](#ausrüstung).
 
 ### Lärm
 
@@ -123,7 +123,7 @@ Jede Aktion macht Lärm in dem Raum, in dem sie passiert. Am Ende der Runde ist 
 | --- | --- |
 | Bewegen, Scannen, Sammeln, Nachtanken, Retten | 0 |
 | Reparieren | 1 |
-| Angreifen | 2 |
+| Angreifen | 2, je nach Waffe 1 bis 3 |
 | Prost-Angriff | 4, einmal für den ganzen Trupp |
 
 Schon beim Planen zeigt der Fernseher, wo es laut wird. So könnt ihr euch absprechen, wer das Alien anlockt und wer in Ruhe arbeitet.
@@ -173,16 +173,27 @@ Nach Deck 1 und nach Deck 2 wählt jeder in der Kantine eine neue Fähigkeit. Na
 
 ### Ausrüstung
 
-Mit „Sammeln“ zieht ihr in einem Lagerraum einen Gegenstand, einmal pro Lagerraum. Jeder hat **2 Plätze**. Tauschen geht im selben Raum und kostet keine Aktion.
+Jeder hat **2 Plätze: eine Waffe und ein Gerät**. An Bord geht jeder mit der Dienstwaffe seiner Klasse, sie trifft ab 4 und macht 2 Lärm. Alles andere **liegt auf dem Schiff verteilt**, höchstens ein Gegenstand pro Raum, insgesamt zwei mehr, als ihr Marines seid. Es kommt nur vor, was jemand aus dem Trupp ohne Malus tragen kann.
 
-| Gegenstand | Wirkung |
-| --- | --- |
-| Schrotflinte | Angriffe machen 1 Schaden mehr, aber auch 1 Lärm mehr |
-| Schweißgerät | Behebt einen Defekt mit einer Aktion, zweimal nutzbar |
-| Bewegungsmelder | Warnt nur dich, wenn das Alien im Nachbarraum ist |
-| Lärmgranate | Macht 3 Lärm in einem Raum bis 2 Räume entfernt, einmal nutzbar |
-| Ersatztank | Füllt 2 Striche auf, ohne das Fass zu belasten, einmal nutzbar |
-| Notschott | Verriegelt eine Tür für 2 Runden, einmal nutzbar |
+- **Finden:** Was in einem Raum liegt, sieht man, sobald er entdeckt ist, am Handy auch nebenan. „Sammeln“ nimmt es mit. Ist der Platz belegt, bleibt das Alte dafür liegen.
+- **Weitergeben und ablegen** geht beim Planen im selben Raum und kostet keine Aktion.
+- **Zu sehen** ist die Ausrüstung an der Figur, am Fernseher unter dem Namen (rot heißt Malus) und mit allen Einzelheiten am Handy.
+
+**Die Klasse entscheidet:** ✓ ohne Malus, M mit Malus, leer gar nicht.
+
+| Gegenstand | Wirkung | Malus | Tech. | Schütze | Sani. | Panzer | Funker | Späher |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Waffen** |  |  |  |  |  |  |  |  |
+| Schrotflinte | Treffer 1 Schaden mehr, 1 Lärm mehr | Trifft erst ab 5 | M | ✓ |  | ✓ | M |  |
+| Flammenwerfer | Trifft ab 3, 1 Lärm mehr |  | ✓ |  |  | ✓ |  |  |
+| Bolzenpistole | Angreifen macht nur 1 Lärm | Trifft erst ab 5 | M | ✓ | ✓ |  | ✓ | ✓ |
+| **Geräte** |  |  |  |  |  |  |  |  |
+| Schweißgerät | Reparatur zählt doppelt und ist leise, zweimal | Nur einmal | ✓ | M |  | M | M | M |
+| Bewegungsmelder | Warnt nur dich, wenn das Alien nebenan ist | Piept, jede Runde 1 Lärm | ✓ | ✓ | M |  | ✓ | ✓ |
+| Lärmgranate | 3 Lärm in einem Raum bis 2 Räume entfernt, einmal | Nur in den Nachbarraum | M | ✓ | M | ✓ | ✓ | ✓ |
+| Ersatztank | Füllt 2 Striche auf, ohne das Fass zu belasten, einmal | Nur 1 Strich | M | M | ✓ | M | ✓ | M |
+| Panzerplatte | Ein Treffer kostet 1 Strich weniger, zweimal | Nur einmal |  | ✓ |  | ✓ | M | M |
+| Notschott (später) | Verriegelt eine Tür für 2 Runden, einmal |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ### Gegner 1: Das Alien
 
@@ -231,7 +242,7 @@ Jedes Deck wird **neu ausgewürfelt**, mit 10 bis 12 Räumen auf höchstens 4 ma
 
 Den Umriss sehen alle von Anfang an. Namen und Türen zeigt der Fernseher erst, wenn jemand den Raum betritt oder scannt. Zielräume des Auftrags stehen mit Namen auf der Karte, der Weg dorthin nicht. Am Handy sieht man zusätzlich die Räume nebenan.
 
-- **Lagerraum:** Ein Gegenstand oder 2 Striche fürs Fass, ihr entscheidet beim Sammeln
+- **Lagerraum:** 2 Striche fürs Fass, einmal je Lager
 - **Maschinenraum:** Zwei Marines halten gleichzeitig ihren Hebel, das bringt 2 Hülle zurück
 - **Schleuse:** Jeder bekommt einen Teil des Codes aufs Handy, ihr müsst ihn euch zurufen
 - **Brutkammer:** Verbrennt ihr die Eier, startet das Alien auf dem nächsten Deck 2 Runden später

@@ -30,3 +30,4 @@ python3 werkstatt/raeume.py                  # alles in voller Qualität, 2 bis 
 - Neue Raumart: Einrichtung in `moebel.py`, Name und Licht in `raeume.py`, Eintrag in `ARTEN`, Farbe `LICHT` in `karte3d.js`, Zeichnung `MOEBEL` in `tv.js`.
 - Rückwände, die jemanden im Raum dahinter verdecken würden, schneidet `public/karte3d.js` ab.
 - Neue Rolle: Eintrag in `ROLLEN` (`figuren.py`), Waffe `w_<rolle>` in `raeume.py`, Farbe `SPUR` in `karte3d.js`.
+- Neuer Gegenstand: Modell `w_…` (Waffe) oder `g_…` (Gerät) in `raeume.py` unter `KLEIN`, `python3 werkstatt/raeume.py klein`, Eintrag und Symbol in `public/ausruestung.js`, bei Geräten der Platz am Körper in `TRAGEN` (`karte3d.js`).

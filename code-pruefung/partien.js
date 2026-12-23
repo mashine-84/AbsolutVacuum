@@ -1,8 +1,8 @@
 // Spielt viele Partien ohne Bildschirm durch. Prüft: Jede endet, kein Wert läuft aus dem Rahmen,
 // Geheimes landet nicht am Fernseher, niemand schenkt mehr als erlaubt nach. Aufruf: node code-pruefung/partien.js
 'use strict';
-const { Spiel, WERTE, MISSIONEN } = require('../public/spiel.js'), Schiff = require('../public/schiff.js');
-const fehler = [];
+const { Spiel, WERTE, MISSIONEN } = require('../public/spiel.js'), Schiff = require('../public/schiff.js'), { DINGE, DIENST, eignung, bild } = require('../public/ausruestung.js');
+const fehler = [], benutzt = {};
 const soll = (ok, text) => { if (!ok) fehler.push(text); };
 
 function partie(n) {
@@ -15,6 +15,8 @@ function partie(n) {
       if (tv.alien) soll(s.lebende().some(m => m.raum === tv.alien), 'Alien am Fernseher, obwohl niemand im Raum ist');
       const kennt = new Set([...tv.entdeckt, ...tv.ziele]); soll(tv.karte.raeume.every(r => kennt.has(r.id) || (!r.name && !r.art)), 'Fernseher verrät unentdeckte Räume'); soll(tv.karte.kanten.every(([a, b]) => tv.entdeckt.includes(a) || tv.entdeckt.includes(b)), 'Fernseher verrät Türen');
       s.marines.forEach(m => { const h = s.ansichtHandy(m.id), da = new Set([...h.entdeckt, ...h.ziele, ...s.nachbarn[m.raum]]); soll(h.karte.raeume.every(r => da.has(r.id) || !r.name), 'Handy verrät unentdeckte Räume'); });
+      soll(Object.keys(tv.funde).every(r => tv.entdeckt.includes(r)), 'Fernseher verrät Funde');
+      s.marines.forEach(m => { ['waffe', 'geraet'].forEach(p => { if (m[p]) { benutzt[m[p].art] = 1; soll(DINGE[m[p].art].platz === p, 'Gegenstand auf falschem Platz'); soll(eignung(m[p].art, m.rolle) !== 'nie', `${m.rolle} trägt ${m[p].art}`); soll(!DINGE[m[p].art].n || m[p].n > 0, 'leerer Gegenstand'); } }); const h = s.ansichtHandy(m.id); soll(Object.keys(h.funde).every(r => h.entdeckt.includes(r) || s.nachbarn[m.raum].includes(r)), 'Handy verrät Funde'); });
       soll(!('warnung' in tv) && !JSON.stringify(tv).includes('gewarnt'), 'Warnung am Fernseher');
       if (s.phase === 'mission' && !s.wahl.fest) setImmediate(() => { if (!s.wahl) return; soll(s.wahl.karten.length === 3, 'keine drei Karten'); soll(s.wahl.chef === ids[n % ids.length], 'nicht der Captain wählt'); ids.filter(i => i !== s.wahl.chef).forEach(i => { s.befehl(i, { art: 'mission', karte: soll1 }); soll(!s.wahl || !s.wahl.fest || s.wahl.chef, 'falscher Chef'); }); s.befehl(s.wahl.chef, { art: 'mission', karte: soll1 }); });
       if (s.missionId === 'letzter' && s.mission && !s.stufe && !s.ende) { const d = s.dinge[0]; if (d && d.raum && !s.entdeckt.has(d.raum)) soll(!tv.dinge.length, 'Fernseher verrät den Überlebenden'); }
@@ -32,6 +34,16 @@ function partie(n) {
   });
 }
 (async () => {
+  // Ausrüstung: Tabelle vollständig, jede Klasse kann etwas tragen, Regeln einzeln
+  const rollen = Object.keys(DIENST);
+  Object.entries(DINGE).forEach(([id, d]) => { soll(d.gut.length, id + ' passt zu niemandem'); soll([...d.gut, ...d.malus].every(r => rollen.includes(r)) && !d.gut.some(r => d.malus.includes(r)), id + ': Klassen falsch'); soll(!d.malus.length || d.malusText, id + ' ohne Malustext'); soll(!bild(id).includes('undefined'), id + ' ohne Bild'); });
+  rollen.forEach(r => { soll(Object.keys(DINGE).some(d => eignung(d, r) === 'nie'), r + ' darf alles'); ['waffe', 'geraet'].forEach(p => soll(Object.keys(DINGE).some(d => DINGE[d].platz === p && eignung(d, r) === 'gut'), `${r} findet nie: ${p}`)); });
+  { const s = new Spiel({ tempo: 0 }), [t, p, a] = [['T', 'techniker'], ['P', 'panzer'], ['S', 'sanitaeter']].map(([name, rolle]) => { const id = s.befehl(null, { art: 'beitreten', name, rolle }).id; return s.marines.find(m => m.id === id); }), hier = s.schiff.start;
+    s.phase = 'planen'; const lege = (art, n = DINGE[art].n || 0) => { s.funde = { [hier]: { art, n } }; };
+    lege('schrot'); soll(!s.nimmFund(a), 'Sanitäter nimmt Schrotflinte'); soll(s.nimmFund(t) && s.trefferAb(t) === 5 && s.laermVon(t, 'angreifen') === 3, 'Malus der Schrotflinte fehlt');
+    s.befehl(t.id, { art: 'geben', platz: 'waffe', an: a.id }); soll(t.waffe && !a.waffe, 'Weitergabe an gesperrte Klasse'); s.befehl(t.id, { art: 'geben', platz: 'waffe', an: p.id }); soll(!t.waffe && p.waffe && s.trefferAb(p) === 4, 'Weitergabe klappt nicht');
+    lege('flammen'); soll(s.nimmFund(p) && p.waffe.art === 'flammen' && s.funde[hier].art === 'schrot' && s.trefferAb(p) === 3, 'Tausch mit dem Fund'); s.befehl(p.id, { art: 'ablegen', platz: 'waffe' }); soll(p.waffe, 'Ablegen auf einen anderen Fund');
+    lege('schweiss'); s.nimmFund(p); s.verbrauche(p, 'schweiss'); soll(!p.geraet, 'Malus beim Verbrauch'); lege('schweiss'); s.nimmFund(t); s.verbrauche(t, 'schweiss'); soll(t.geraet && t.geraet.n === 1 && s.laermVon(t, 'reparieren') === 0, 'Schweißgerät'); s.befehl(t.id, { art: 'ablegen', platz: 'geraet' }); soll(!t.geraet && s.funde[hier].n === 1, 'Ablegen'); }
   // Ausgewürfelte Schiffe: Größe, Türen, Wege, Orte der Missionen
   const umrisse = new Set(); let versuche = 0;
   for (let i = 0; i < 2000; i++) {
@@ -47,6 +59,7 @@ function partie(n) {
   if (!e) { console.error('✗ Eine Partie hängt'); process.exit(1); }
   const mittelR = l => (l.reduce((a, b) => a + b.runden, 0) / l.length).toFixed(1);
   Object.keys(MISSIONEN).forEach(m => { const l = e.filter(x => x.mission === m), w = l.filter(x => x.ende === 'sieg'); soll(w.length, `${m} ist nicht zu gewinnen`); console.log(`  ${MISSIONEN[m].name.padEnd(16)} gewonnen ${w.length} von ${l.length}, Runden im Schnitt ${mittelR(l)}`); });
+  soll(Object.keys(benutzt).length === Object.keys(DINGE).length, 'nie benutzt: ' + Object.keys(DINGE).filter(d => !benutzt[d]));
   const z = {}; e.forEach(x => { z[x.ende] = (z[x.ende] || 0) + 1; });
   const mittel = l => (l.reduce((a, b) => a + b, 0) / l.length).toFixed(1);
   console.log('Ausgang', z, '· Runden im Schnitt', mittel(e.map(x => x.runden)), '· getrunkene Striche im Schnitt', mittel(e.flatMap(x => x.verloren)), '· höchstens', Math.max(...e.flatMap(x => x.verloren)));

@@ -17,6 +17,7 @@ Kooperativer Dungeon-Crawler fürs Wohnzimmer, 2–6 Spieler: Fernseher = Karte,
 - **Ton:** gruselig, nimmt sich selbst nicht ernst, humorvoll, aber **nie peinlich lustig**. Regeln und Beispiele in `docs/KONZEPT.md` unter „Ton“. Kurz: Das Alien ist nie der Witz; der Humor kommt vom höflichen Bordcomputer; keine Saufsprüche, Memes oder Ausrufezeichen.
 - **Namen:** Jede Figur hat einen festen Nachnamen nach einer bekannten Spirituosenmarke, **ganz leicht verfremdet**, nie der echte Markenname (`ROLLEN` in `public/spiel.js`), Spieler wählen nur den Rufnamen. Im Spiel nie kommentieren.
 - **Captain ist ein Amt, keine Klasse:** Einer aus dem Trupp hat es zusätzlich zu seiner Klasse. **Der Captain wählt die Mission allein**, die Stimmen der anderen sind nur ein Rat.
+- **Ausrüstung ist klassenabhängig** (`public/ausruestung.js`): ohne Malus, mit Malus oder gar nicht. Man findet sie auf dem Schiff, und sie ist an der Figur zu sehen.
 - **Für Erwachsene.** Trinkmenge je Person bleibt gedeckelt, Alkoholfrei und „Abgießen“ gehen jederzeit und ohne Nachteil.
 
 ## Technik (geplant)
