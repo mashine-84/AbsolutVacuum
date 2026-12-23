@@ -25,6 +25,8 @@ python3 werkstatt/raeume.py                  # alles in voller Qualität, 2 bis 
 - **Farben:** Bernstein ist Flüssigkeit und Anzeige, Rot ist Gefahr. Sonst fast keine Farbe.
 
 ## Gut zu wissen
-- Räume und Türen in `raeume.py` müssen zu `RAEUME` und `KANTEN` in `public/spiel.js` passen.
+- **Räume sind ein Baukasten.** `public/schiff.js` würfelt das Schiff aus, `karte3d.js` stellt jede Raumart beliebig oft auf, auch gespiegelt. Jeder Raum hat rechts, links und vorn eine Öffnung, in die ein Durchgang (`gang_x`, `gang_z`) oder ein Schott (`schott_e`, `schott_s`, `schott_n`) kommt.
+- Eine Tür in der Rückwand gibt es nur bei Arten in `HINTEN` (`raeume.py`), dort muss die Mitte der Rückwand frei bleiben. Die Liste muss zu `hinten` in `ARTEN` (`public/schiff.js`) passen.
+- Neue Raumart: Einrichtung in `moebel.py`, Name und Licht in `raeume.py`, Eintrag in `ARTEN`, Farbe `LICHT` in `karte3d.js`, Zeichnung `MOEBEL` in `tv.js`.
 - Rückwände, die jemanden im Raum dahinter verdecken würden, schneidet `public/karte3d.js` ab.
 - Neue Rolle: Eintrag in `ROLLEN` (`figuren.py`), Waffe `w_<rolle>` in `raeume.py`, Farbe `SPUR` in `karte3d.js`.
